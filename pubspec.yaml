@@ -35,8 +35,8 @@ dependencies:
   loading_indicator: ^4.0.0
   flutter_native_splash: ^2.4.8
   provider: ^6.1.6
-  flutter_bloc: ^9.1.4
-  bloc_concurrency: ^0.3.2
+  flutter_bloc: ^9.1.2
+  bloc_concurrency: ^0.3.1
   cached_network_image: ^4.1.2
   expandable_text: 2.3.0
   freezed: ^4.0.0
