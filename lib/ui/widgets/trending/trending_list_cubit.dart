@@ -19,7 +19,8 @@ class TrendingListCubit extends Cubit<TrendingListCubitState> {
   final TrendingListBloc trendingListBloc;
   late final StreamSubscription<TrendingListState> trendingListBlocSubscription;
   var trending = <TrendingAll>[];
-  late DateFormat _dateFormat;
+  DateFormat _dateFormat = DateFormat.yMMMd();
+  String _activeFilter = 'all';
 
   TrendingListCubit({required this.trendingListBloc}) : super(const TrendingListCubitState(trendingList: <TrendingListData>[], localeTag: '')) {
     Future.microtask(
@@ -54,6 +55,7 @@ class TrendingListCubit extends Cubit<TrendingListCubitState> {
 
   void setupTrendingLocale(String localeTag) {
     if (state.localeTag == localeTag) return;
+    _activeFilter = 'all';
     final newState = state.copyWith(localeTag: localeTag);
     emit(newState);
     _dateFormat = DateFormat.yMMMd(localeTag);
@@ -86,21 +88,33 @@ class TrendingListCubit extends Cubit<TrendingListCubitState> {
   }
 
   void showedTrendingAtIndex(int index) {
-    if (index < 10) return;
-    trendingListBloc.add(TrendingListEventLoadAllThisWeek(locale: state.localeTag));
+    if (state.trendingList.isEmpty || index < state.trendingList.length - 4) return;
+    switch (_activeFilter) {
+      case 'movie':
+        trendingListBloc.add(TrendingListEventLoadMoviesThisWeek(locale: state.localeTag));
+        break;
+      case 'tv':
+        trendingListBloc.add(TrendingListEventLoadTvThisWeek(locale: state.localeTag));
+        break;
+      default:
+        trendingListBloc.add(TrendingListEventLoadAllThisWeek(locale: state.localeTag));
+    }
   }
 
   void showedTrendingAllThisWeek() {
+    _activeFilter = 'all';
     trendingListBloc.add(TrendingListEventLoadReset());
     trendingListBloc.add(TrendingListEventLoadAllThisWeek(locale: state.localeTag));
   }
 
   void showedTrendingMoviesThisWeek() {
+    _activeFilter = 'movie';
     trendingListBloc.add(TrendingListEventLoadReset());
     trendingListBloc.add(TrendingListEventLoadMoviesThisWeek(locale: state.localeTag));
   }
 
   void showedTrendingTvThisWeek() {
+    _activeFilter = 'tv';
     trendingListBloc.add(TrendingListEventLoadReset());
     trendingListBloc.add(TrendingListEventLoadTvThisWeek(locale: state.localeTag));
   }
@@ -113,5 +127,10 @@ class TrendingListCubit extends Cubit<TrendingListCubitState> {
   void onTrendingTVTap(BuildContext context, int index) {
     final id = state.trendingList[index].id;
     Navigator.of(context).pushNamed(MainNavigationRouteNames.tvDetails, arguments: id);
+  }
+
+  void onTrendingPersonTap(BuildContext context, int index) {
+    final id = state.trendingList[index].id;
+    Navigator.of(context).pushNamed(MainNavigationRouteNames.peopleDetails, arguments: id);
   }
 }

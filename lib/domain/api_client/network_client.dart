@@ -8,10 +8,15 @@ import 'package:comics_db_app/domain/api_client/api_client_exception.dart';
 import 'package:flutter/foundation.dart';
 
 class NetworkClient {
-  final _client = HttpClient();
+  final HttpClient _client;
+  final String _baseUrl;
+
+  NetworkClient({HttpClient? client, String? baseUrl})
+      : _client = client ?? HttpClient(),
+        _baseUrl = baseUrl ?? Configuration.host;
 
   Uri _makeUri(String path, [Map<String, dynamic>? parameters]) {
-    final uri = Uri.parse('${Configuration.host}$path');
+    final uri = Uri.parse('$_baseUrl$path');
     if (parameters != null) {
       return uri.replace(queryParameters: parameters);
     } else {
@@ -24,32 +29,21 @@ class NetworkClient {
     T Function(dynamic json) parser, [
     Map<String, dynamic>? parameters,
   ]) async {
-    final url = _makeUri(path, parameters);
-    // try {
-    final request = await _client.getUrl(url);
-    final response = await request.close();
-    final dynamic json = (await response.jsonDecode());
-    if (response.statusCode == 401) {
-      final dynamic status = json['status_code'];
-      final code = status is int ? status : 0;
-      if (code == 30) {
-        throw ApiClientException(ApiClientExceptionType.auth);
-      } else {
-        throw ApiClientException(ApiClientExceptionType.other);
-      }
+    try {
+      final url = _makeUri(path, parameters);
+      final request = await _client.getUrl(url);
+      final response = await request.close();
+      final dynamic json = (await response.jsonDecode());
+      _validateResponse(response, json);
+      final result = parser(json);
+      return result;
+    } on SocketException {
+      throw ApiClientException(ApiClientExceptionType.network);
+    } on ApiClientException {
+      rethrow;
+    } catch (_) {
+      throw ApiClientException(ApiClientExceptionType.other);
     }
-    _validateResponse(response, json);
-    final result = parser(json);
-    return result;
-    // } on SocketException {
-    //   throw ApiClientException(ApiClientExceptionType.network);
-    // } on ApiClientException {
-    //   rethrow;
-    // } catch (_) {
-    //   throw ApiClientException(ApiClientExceptionType.other);
-    // if (ApiClientExceptionType.other == ApiClientExceptionType.other)
-    //   => Navigator.pushReplacementNamed(context, MainNavigationRouteNames.networkConnectionError);
-    // }
   }
 
   Future<T> post<T>(
@@ -64,7 +58,6 @@ class NetworkClient {
       request.headers.contentType = ContentType.json;
       request.write(jsonEncode(bodyParameters));
       final response = await request.close();
-      if (response.statusCode == 404) {}
       final dynamic json = (await response.jsonDecode());
       _validateResponse(response, json);
       final result = parser(json);
@@ -129,6 +122,9 @@ class NetworkClient {
                 break;
           }
       }
+      throw ApiClientException(ApiClientExceptionType.other);
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiClientException(ApiClientExceptionType.other);
     }
   }

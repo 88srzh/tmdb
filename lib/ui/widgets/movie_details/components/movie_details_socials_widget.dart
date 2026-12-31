@@ -14,17 +14,24 @@ class MovieDetailsSocialsWidget extends StatelessWidget {
     final String? instagramId = cubit.state.instagramId;
     final String? twitterId = cubit.state.twitterId;
     final String? homepage = cubit.state.homepage;
+    final hasFacebook = facebookId != null && facebookId.isNotEmpty;
+    final hasTwitter = twitterId != null && twitterId.isNotEmpty;
+    final hasInstagram = instagramId != null && instagramId.isNotEmpty;
+    final hasHomepage = homepage != null && homepage.isNotEmpty;
+    if (!hasFacebook && !hasTwitter && !hasInstagram && !hasHomepage) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
       child: Row(
         children: [
-          facebookId != null ? SocialLinkButton(icon: MdiIcons.facebook, url: 'https://www.facebook.com/$facebookId') : const SizedBox.shrink(),
+          hasFacebook ? SocialLinkButton(icon: MdiIcons.facebook, url: 'https://www.facebook.com/$facebookId') : const SizedBox.shrink(),
           const SizedBox(width: 8.0),
-          twitterId != null ? SocialLinkButton(icon: MdiIcons.twitter, url: 'https://twitter.com/$twitterId') : const SizedBox.shrink(),
+          hasTwitter ? SocialLinkButton(icon: MdiIcons.twitter, url: 'https://twitter.com/$twitterId') : const SizedBox.shrink(),
           const SizedBox(width: 8.0),
-          instagramId != null ? SocialLinkButton(icon: MdiIcons.instagram, url: 'https://www.instagram.com/$instagramId') : const SizedBox.shrink(),
+          hasInstagram ? SocialLinkButton(icon: MdiIcons.instagram, url: 'https://www.instagram.com/$instagramId') : const SizedBox.shrink(),
           const SizedBox(width: 8.0),
-          homepage != null ? SocialLinkButton(icon: MdiIcons.link, url: homepage) : const SizedBox.shrink(),
+          hasHomepage ? SocialLinkButton(icon: MdiIcons.link, url: homepage) : const SizedBox.shrink(),
         ],
       ),
     );

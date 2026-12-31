@@ -8,22 +8,21 @@ part of 'trending_all.dart';
 
 _$TrendingAllImpl _$$TrendingAllImplFromJson(Map<String, dynamic> json) =>
     _$TrendingAllImpl(
-      posterPath: json['poster_path'] as String?,
+      posterPath: _readPosterOrProfilePath(json, 'poster_path'),
       adult: json['adult'] as bool,
-      overview: json['overview'] as String,
+      overview: json['overview'] as String? ?? '',
       releaseDate: parseDateFromString(json['release_date'] as String?),
-      genreIds:
-          (json['genre_ids'] as List<dynamic>).map((e) => e as int).toList(),
+      genreIds: (json['genre_ids'] as List<dynamic>?)?.map((e) => e as int).toList() ?? <int>[],
       id: json['id'] as int,
       originalTitle: json['original_title'] as String?,
       originalName: json['original_name'] as String?,
-      originalLanguage: json['original_language'] as String,
+      originalLanguage: json['original_language'] as String? ?? '',
       title: json['title'] as String?,
       backdropPath: json['backdrop_path'] as String?,
       popularity: (json['popularity'] as num).toDouble(),
-      voteCount: json['vote_count'] as int,
+      voteCount: json['vote_count'] as int? ?? 0,
       video: json['video'] as bool?,
-      voteAverage: (json['vote_average'] as num).toDouble(),
+      voteAverage: (json['vote_average'] as num?)?.toDouble() ?? 0.0,
       mediaType: json['media_type'] as String,
       name: json['name'] as String?,
       firstAirDate: parseDateFromString(json['first_air_date'] as String?),

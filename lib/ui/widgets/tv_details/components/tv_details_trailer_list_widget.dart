@@ -16,9 +16,10 @@ class TvDetailsTrailerListWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.watch<TvDetailsCubit>();
-    late String youtubeKey = cubit.state.videosData.first.key;
+    final videosData = cubit.state.videosData;
+    if (videosData.isEmpty) return const SizedBox.shrink();
+    final youtubeKey = videosData.first.key;
     final rating = cubit.state.rating;
-    if (cubit.state.videosData.isEmpty) return const SizedBox.shrink();
     return InkWell(
       onTap: () {
         showDialog<Widget>(
@@ -36,7 +37,7 @@ class TvDetailsTrailerListWidget extends StatelessWidget {
       child:  Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          rating!.isNotEmpty ? Container(
+          rating != null && rating.isNotEmpty ? Container(
             decoration: BoxDecoration(
               border: Border.all(
                 width: 1.0,

@@ -11,9 +11,10 @@ import 'package:comics_db_app/domain/entity/movie.dart';
 import 'package:comics_db_app/domain/entity/movie_response.dart';
 
 class TopRatedMovieListBloc extends Bloc<MovieListEvent, MovieListState> {
-  final _movieApiClient = MovieAndTvApiClient();
+  final MovieAndTvApiClient _movieApiClient;
 
-  TopRatedMovieListBloc(super.initialState) {
+  TopRatedMovieListBloc(super.initialState, {MovieAndTvApiClient? apiClient})
+      : _movieApiClient = apiClient ?? MovieAndTvApiClient() {
     on<MovieListEvent>(((event, emit) async {
       if (event is MovieListEventLoadNextPage) {
         await onTopRatedMovieListEventLoadNextPage(event, emit);
@@ -52,7 +53,7 @@ class TopRatedMovieListBloc extends Bloc<MovieListEvent, MovieListState> {
 
   Future<MovieListContainer?> loadNextPage(MovieListContainer container, Future<MovieResponse> Function(int) loader) async {
     if (container.isComplete) return null;
-    final nextPage = state.movieContainer.currentPage + 1;
+    final nextPage = container.currentPage + 1;
     final result = await loader(nextPage);
     final movies = List<Movie>.from(container.movies)..addAll(result.movies);
     final newContainer = container.copyWith(

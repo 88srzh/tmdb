@@ -11,9 +11,10 @@ import 'package:comics_db_app/domain/entity/tv.dart';
 import 'package:comics_db_app/domain/entity/tv_response.dart';
 
 class TvTopRatedListBloc extends Bloc<TvListEvent, TvListState> {
-  final _tvApiClient = MovieAndTvApiClient();
+  final MovieAndTvApiClient _tvApiClient;
 
-  TvTopRatedListBloc(super.initialState) {
+  TvTopRatedListBloc(super.initialState, {MovieAndTvApiClient? apiClient})
+      : _tvApiClient = apiClient ?? MovieAndTvApiClient() {
     on<TvListEvent>(((event, emit) async {
       if (event is TvListEventLoadNextPage) {
         await onTvListEventLoadNextPage(event, emit);
@@ -49,7 +50,7 @@ class TvTopRatedListBloc extends Bloc<TvListEvent, TvListState> {
 
   Future<TvListContainer?> _loadNextPage(TvListContainer container, Future<TVResponse> Function(int) loader) async {
     if (container.isComplete) return null;
-    final nextPage = state.tvContainer.currentPage + 1;
+    final nextPage = container.currentPage + 1;
     final result = await loader(nextPage);
     final tvs = List<TV>.from(container.tvs)..addAll(result.tvs);
     final newContainer = container.copyWith(

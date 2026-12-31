@@ -18,9 +18,10 @@ part 'tv_list_event.dart';
 part 'tv_list_state.dart';
 
 class TvPopularListBloc extends Bloc<TvListEvent, TvListState> {
-  final _tvApiClient = MovieAndTvApiClient();
+  final MovieAndTvApiClient _tvApiClient;
 
-  TvPopularListBloc(super.initialState) {
+  TvPopularListBloc(super.initialState, {MovieAndTvApiClient? apiClient})
+      : _tvApiClient = apiClient ?? MovieAndTvApiClient() {
     on<TvListEvent>(((event, emit) async {
       if (event is TvListEventLoadNextPage) {
         await onPopularTvListEventLoadNextPage(event, emit);
@@ -57,7 +58,7 @@ class TvPopularListBloc extends Bloc<TvListEvent, TvListState> {
   Future<TvListContainer?> _loadNextPage(
       TvListContainer container, Future<TVResponse> Function(int) loader) async {
     if (container.isComplete) return null;
-    final nextPage = state.tvContainer.currentPage + 1;
+    final nextPage = container.currentPage + 1;
     final result = await loader(nextPage);
     final tvs = List<TV>.from(container.tvs)..addAll(result.tvs);
     final newContainer = container.copyWith(

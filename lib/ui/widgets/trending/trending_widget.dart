@@ -141,7 +141,18 @@ class TrendingPageListWidget extends StatelessWidget {
         final trending = cubit.state.trendingList[index];
         final posterPath = trending.posterPath;
         return InkWell(
-          onTap: () => trending.mediaType == 'movie' ? cubit.onTrendingMovieTap(context, index) : cubit.onTrendingTVTap(context, index),
+          onTap: () {
+            switch (trending.mediaType) {
+              case 'movie':
+                cubit.onTrendingMovieTap(context, index);
+                break;
+              case 'person':
+                cubit.onTrendingPersonTap(context, index);
+                break;
+              default:
+                cubit.onTrendingTVTap(context, index);
+            }
+          },
           child: Stack(
             children: [
               Container(

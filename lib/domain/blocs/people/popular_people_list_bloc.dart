@@ -21,9 +21,10 @@ part 'popular_people_list_event.dart';
 part 'popular_people_list_state.dart';
 
 class PeopleListBloc extends Bloc<PeopleListEvent, PeopleListState> {
-  final _movieApiClient = MovieAndTvApiClient();
+  final MovieAndTvApiClient _movieApiClient;
 
-  PeopleListBloc(super.initialState) {
+  PeopleListBloc(super.initialState, {MovieAndTvApiClient? apiClient})
+      : _movieApiClient = apiClient ?? MovieAndTvApiClient() {
     on<PeopleListEvent>(((event, emit) async {
       if (event is PeopleListEventLoadNextPage) {
         await onPeopleListEventLoadNextPage(event, emit);
@@ -37,25 +38,14 @@ class PeopleListBloc extends Bloc<PeopleListEvent, PeopleListState> {
 
   Future<void> onPeopleListEventLoadNextPage(PeopleListEventLoadNextPage event, Emitter<PeopleListState> emit) async {
     if (state.isSearchMode) {
-      _loadNextPage(state.searchPeopleContainer, (nextPage) async {
+      final container = await _loadNextPage(state.searchPeopleContainer, (nextPage) async {
         final result =
-            // TODO may be add separate search
             await _movieApiClient.searchPeople(nextPage, event.locale, state.searchQuery, Configuration.apiKey);
         return result;
       });
-
-      if (state.searchPeopleContainer.isComplete) return;
-      final nextPage = state.searchPeopleContainer.currentPage + 1;
-      final result =
-          await _movieApiClient.searchPeople(nextPage, event.locale, state.searchQuery, Configuration.apiKey);
-      final people = List<People>.from(state.peopleContainer.people)..addAll(result.people);
-      final container = state.searchPeopleContainer.copyWith(
-        people: people,
-        currentPage: result.page,
-        totalPage: result.totalPages,
-      );
-      final newState = state.copyWith(searchPeopleContainer: container);
-      emit(newState);
+      if (container != null) {
+        emit(state.copyWith(searchPeopleContainer: container));
+      }
     } else {
       if (state.peopleContainer.isComplete) return;
       final nextPage = state.peopleContainer.currentPage + 1;
@@ -74,7 +64,7 @@ class PeopleListBloc extends Bloc<PeopleListEvent, PeopleListState> {
   Future<PeopleListContainer?> _loadNextPage(
       PeopleListContainer container, Future<PeopleResponse> Function(int) loader) async {
     if (container.isComplete) return null;
-    final nextPage = state.peopleContainer.currentPage + 1;
+    final nextPage = container.currentPage + 1;
     final result = await loader(nextPage);
     final people = List<People>.from(container.people)..addAll(result.people);
     final newContainer = container.copyWith(

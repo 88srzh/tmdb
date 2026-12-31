@@ -33,8 +33,10 @@ import 'package:comics_db_app/domain/entity/tv_season_response.dart';
 // }
 
 class MovieAndTvApiClient {
-  final _networkClient = NetworkClient();
+  final NetworkClient _networkClient;
   DateTime today = DateTime.now();
+
+  MovieAndTvApiClient({NetworkClient? networkClient}) : _networkClient = networkClient ?? NetworkClient();
 
   Future<PeopleDetails> popularPeopleDetails(int personId, String locale) async {
     PeopleDetails parser(dynamic json) {
@@ -481,6 +483,24 @@ class MovieAndTvApiClient {
     bool parser(dynamic json) {
       final jsonMap = json as Map<String, dynamic>;
       final result = jsonMap['favorite'] as bool;
+      return result;
+    }
+
+    final result = _networkClient.get(
+      '/tv/$tvId/account_states',
+      parser,
+      <String, dynamic>{
+        'api_key': Configuration.apiKey,
+        'session_id': sessionId,
+      },
+    );
+    return result;
+  }
+
+  Future<bool> isWatchlistTv(int tvId, String sessionId) async {
+    bool parser(dynamic json) {
+      final jsonMap = json as Map<String, dynamic>;
+      final result = jsonMap['watchlist'] as bool;
       return result;
     }
 

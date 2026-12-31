@@ -1,0 +1,123 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:comics_db_app/domain/api_client/api_client_exception.dart';
+import 'package:comics_db_app/domain/api_client/movie_and_tv_api_client.dart';
+import 'package:comics_db_app/domain/api_client/network_client.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('NetworkClient over HTTP', () {
+    late HttpServer server;
+    late NetworkClient client;
+    late int statusCode;
+    late Map<String, dynamic> responseBody;
+
+    setUp(() async {
+      statusCode = 200;
+      responseBody = <String, dynamic>{'value': 42};
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        await utf8.decoder.bind(request).join();
+        request.response.statusCode = statusCode;
+        request.response.headers.contentType = ContentType.json;
+        request.response.write(jsonEncode(responseBody));
+        await request.response.close();
+      });
+      client = NetworkClient(baseUrl: 'http://127.0.0.1:${server.port}');
+    });
+
+    tearDown(() async {
+      await server.close(force: true);
+    });
+
+    test('returns parsed result on 200', () async {
+      final result = await client.get('/ok', (json) => (json as Map<String, dynamic>)['value']);
+      expect(result, 42);
+    });
+
+    test('maps 401 status_code 3 to sessionExpired on get', () async {
+      statusCode = 401;
+      responseBody = <String, dynamic>{'status_code': 3, 'status_message': 'Session expired'};
+
+      await expectLater(
+        client.get('/account', (json) => json),
+        throwsA(isA<ApiClientException>().having((e) => e.type, 'type', ApiClientExceptionType.sessionExpired)),
+      );
+    });
+
+    test('maps 401 status_code 30 to auth on get', () async {
+      statusCode = 401;
+      responseBody = <String, dynamic>{'status_code': 30, 'status_message': 'Invalid credentials'};
+
+      await expectLater(
+        client.get('/authentication/token/validate_with_login', (json) => json),
+        throwsA(isA<ApiClientException>().having((e) => e.type, 'type', ApiClientExceptionType.auth)),
+      );
+    });
+
+    test('throws ApiClientException and skips parser on non-2xx status codes', () async {
+      var parserCalled = false;
+      for (final code in [400, 404, 422, 500]) {
+        statusCode = code;
+        responseBody = <String, dynamic>{'status_code': 22, 'status_message': 'Invalid page'};
+
+        await expectLater(
+          client.get('/movie/unknown', (json) {
+            parserCalled = true;
+            return json;
+          }),
+          throwsA(isA<ApiClientException>().having((e) => e.type, 'type', ApiClientExceptionType.other)),
+          reason: 'HTTP $code',
+        );
+      }
+      expect(parserCalled, isFalse);
+
+      statusCode = 400;
+      await expectLater(
+        client.post('/movie/1/favorite', <String, dynamic>{}, (json) => json),
+        throwsA(isA<ApiClientException>().having((e) => e.type, 'type', ApiClientExceptionType.other)),
+      );
+    });
+
+    test('maps SocketException to network exception in get', () async {
+      final closedPort = server.port;
+      await server.close(force: true);
+      final offlineClient = NetworkClient(baseUrl: 'http://127.0.0.1:$closedPort');
+
+      await expectLater(
+        offlineClient.get('/tv/1', (json) => json),
+        throwsA(isA<ApiClientException>().having((e) => e.type, 'type', ApiClientExceptionType.network)),
+      );
+    });
+  });
+
+  group('MovieAndTvApiClient TV account states', () {
+    test('isWatchlistTv reads watchlist flag and isFavoriteTv reads favorite flag from account_states', () async {
+      final fakeNetwork = _FakeNetworkClient(<String, dynamic>{'favorite': false, 'watchlist': true});
+      final api = MovieAndTvApiClient(networkClient: fakeNetwork);
+
+      expect(await api.isWatchlistTv(77, 'session-1'), isTrue);
+      expect(fakeNetwork.lastPath, '/tv/77/account_states');
+      expect(fakeNetwork.lastParameters, containsPair('session_id', 'session-1'));
+
+      expect(await api.isFavoriteTv(77, 'session-1'), isFalse);
+      expect(fakeNetwork.lastPath, '/tv/77/account_states');
+    });
+  });
+}
+
+class _FakeNetworkClient extends NetworkClient {
+  final dynamic responseJson;
+  String? lastPath;
+  Map<String, dynamic>? lastParameters;
+
+  _FakeNetworkClient(this.responseJson);
+
+  @override
+  Future<T> get<T>(String path, T Function(dynamic json) parser, [Map<String, dynamic>? parameters]) async {
+    lastPath = path;
+    lastParameters = parameters;
+    return parser(responseJson);
+  }
+}

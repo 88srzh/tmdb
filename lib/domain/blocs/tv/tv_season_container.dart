@@ -4,23 +4,27 @@ import 'package:equatable/equatable.dart';
 class TvSeasonContainer extends Equatable {
   final List<TvSeasonDetails> tvSeason;
   final int seasonNumber;
+  final bool isComplete;
 
-  bool get isComplete => seasonNumber >= seasonNumber + 1;
+  const TvSeasonContainer.initial()
+      : tvSeason = const <TvSeasonDetails>[],
+        seasonNumber = 0,
+        isComplete = false;
 
-  const TvSeasonContainer.initial() : tvSeason = const <TvSeasonDetails>[], seasonNumber = 0;
-
-  const TvSeasonContainer({required this.tvSeason, required this.seasonNumber});
+  const TvSeasonContainer({required this.tvSeason, required this.seasonNumber, this.isComplete = false});
 
   @override
-  List<Object> get props => [tvSeason, seasonNumber];
+  List<Object> get props => [tvSeason, seasonNumber, isComplete];
 
   TvSeasonContainer copyWith({
     List<TvSeasonDetails>? tvSeason,
     int? seasonNumber,
+    bool? isComplete,
   }) {
     return TvSeasonContainer(
       tvSeason: tvSeason ?? this.tvSeason,
       seasonNumber: seasonNumber ?? this.seasonNumber,
+      isComplete: isComplete ?? this.isComplete,
     );
   }
 }

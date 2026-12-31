@@ -19,7 +19,7 @@ class TvService {
       // Account state is optional: an expired session must not hide the TV show details.
       try {
         isFavorite = await _tvApiClient.isFavoriteTv(tvId, sessionId);
-        isWatchlist = await _tvApiClient.isFavoriteTv(tvId, sessionId);
+        isWatchlist = await _tvApiClient.isWatchlistTv(tvId, sessionId);
       } on ApiClientException {
         isFavorite = false;
         isWatchlist = false;

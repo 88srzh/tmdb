@@ -13,11 +13,12 @@ import 'package:intl/intl.dart';
 import 'package:jiffy/jiffy.dart';
 
 class NowPlayingMovieListBloc extends Bloc<MovieListEvent, MovieListState> {
-  final _movieApiClient = MovieAndTvApiClient();
+  final MovieAndTvApiClient _movieApiClient;
 
   // TODO duplicate in other places
 
-  NowPlayingMovieListBloc(super.initialState) {
+  NowPlayingMovieListBloc(super.initialState, {MovieAndTvApiClient? apiClient})
+      : _movieApiClient = apiClient ?? MovieAndTvApiClient() {
     on<MovieListEvent>(((event, emit) async {
       if (event is MovieListEventLoadNextPage) {
         await onNowPlayingMovieListEventLoadNextPage(event, emit);
@@ -57,7 +58,7 @@ class NowPlayingMovieListBloc extends Bloc<MovieListEvent, MovieListState> {
 
   Future<MovieListContainer?> loadNextPage(MovieListContainer container, Future<MovieResponse> Function(int) loader) async {
     if (container.isComplete) return null;
-    final nextPage = state.movieContainer.currentPage + 1;
+    final nextPage = container.currentPage + 1;
     final result = await loader(nextPage);
     final movies = List<Movie>.from(container.movies)..addAll(result.movies);
     final newContainer = container.copyWith(

@@ -23,7 +23,7 @@ import 'package:comics_db_app/ui/widgets/movie_details/components/recommendation
 part 'movie_details_state.dart';
 
 class MovieDetailsCubit extends Cubit<MovieDetailsCubitState> {
-  late DateFormat _dateFormat;
+  DateFormat _dateFormat = DateFormat.yMMMd();
   final data = MovieDetailsData();
   final movieAndTvApiClient = MovieAndTvApiClient();
   final int movieId;
@@ -177,6 +177,8 @@ class MovieDetailsCubit extends Cubit<MovieDetailsCubitState> {
     final String status = data.status = details.status;
     final String? homepage = data.homepage = details.homepage;
     final String? facebookId = data.facebookId = details.externalIds.facebookId;
+    final String? instagramId = details.externalIds.instagramId;
+    final String? twitterId = details.externalIds.twitterId;
     final bool isFavoriteData = data.favoriteData.isFavorite = isFavorite;
     final bool isWatchlistData = data.watchlistData.isWatchlist = isWatchlist;
     final bool isLoading = data.isLoading;
@@ -204,7 +206,7 @@ class MovieDetailsCubit extends Cubit<MovieDetailsCubitState> {
             // authorDetails:
             //     e.authorDetails.map((e) => AuthorDetailsData(name: e.name, username: e.username, avatarPath: e.avatarPath, rating: e.rating)).toList(),
             content: e.content,
-            createdAt: makeCreatedAtReviews(details),
+            createdAt: _dateFormat.format(e.createdAt),
             id: e.id,
             updatedAt: e.updatedAt.toString(),
             url: e.url))
@@ -236,6 +238,8 @@ class MovieDetailsCubit extends Cubit<MovieDetailsCubitState> {
       allVideos: allVideos,
       externalIds: MovieDetailsExternalIdsData(),
       facebookId: facebookId,
+      instagramId: instagramId,
+      twitterId: twitterId,
       homepage: homepage,
       reviews: reviews,
       originalLanguage: originalLanguage,
@@ -267,13 +271,6 @@ class MovieDetailsCubit extends Cubit<MovieDetailsCubitState> {
     if (releaseDate != null) {
       texts.add(_dateFormat.format(releaseDate));
     }
-    return texts.join(' ');
-  }
-
-  String makeCreatedAtReviews(MovieDetails details) {
-    var texts = <String>[];
-    final createdAt = details.reviews.result.first.createdAt;
-    texts.add(_dateFormat.format(createdAt));
     return texts.join(' ');
   }
 
