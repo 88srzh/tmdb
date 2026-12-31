@@ -11,11 +11,11 @@ TvSeasonResponse _$TvSeasonResponseFromJson(Map<String, dynamic> json) =>
       seasonDetails: (json['episodes'] as List<dynamic>)
           .map((e) => TvSeasonDetails.fromJson(e as Map<String, dynamic>))
           .toList(),
-      airDate: json['air_date'] as String,
+      airDate: json['air_date'] as String?,
       name: json['name'] as String,
       overview: json['overview'] as String,
       id: json['id'] as int,
-      posterPath: json['poster_path'] as String,
+      posterPath: json['poster_path'] as String?,
       seasonNumber: json['season_number'] as int,
       voteAverage: (json['vote_average'] as num).toDouble(),
     );

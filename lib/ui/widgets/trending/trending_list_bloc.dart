@@ -18,14 +18,15 @@ part 'trending_list_event.dart';
 part 'trending_list_state.dart';
 
 class TrendingListBloc extends Bloc<TrendingListEvent, TrendingListState> {
-  final _trendingApiClient = MovieAndTvApiClient();
+  final MovieAndTvApiClient _trendingApiClient;
   final String day = 'day';
   final String week = 'week';
   final String movie = 'movie';
   final String tv = 'tv';
   final String all = 'all';
 
-  TrendingListBloc(super.initialState) {
+  TrendingListBloc(super.initialState, {MovieAndTvApiClient? apiClient})
+      : _trendingApiClient = apiClient ?? MovieAndTvApiClient() {
     on<TrendingListEvent>(((event, emit) async {
       if (event is TrendingListEventLoadAllThisWeek) {
         await onTrendingListEventLoadAllThisWeek(event, emit);
@@ -86,10 +87,9 @@ class TrendingListBloc extends Bloc<TrendingListEvent, TrendingListState> {
 
   Future<TrendingListContainer?> _loadNextPage(
       TrendingListContainer container, Future<TrendingAllResponse> Function(int) loader) async {
-    var currentPage = state.trendingListContainer.currentPage;
+    final currentPage = container.currentPage;
     if (container.isComplete) return null;
     final nextPage = currentPage + 1;
-    if (currentPage > 0) return null;
     final result = await loader(nextPage);
     final trendingAll = List<TrendingAll>.from(container.trendingAll)..addAll(result.trendingAll);
     final newContainer = container.copyWith(

@@ -26,7 +26,7 @@ import 'package:comics_db_app/ui/widgets/tv_details/components/tv_details_videos
 part 'tv_details_state.dart';
 
 class TvDetailsCubit extends Cubit<TvDetailsCubitState> {
-  late DateFormat _dateFormat;
+  DateFormat _dateFormat = DateFormat.yMMMd();
   final data = TvDetailsData();
   final movieAndTvClient = MovieAndTvApiClient();
   final int tvId;
@@ -207,7 +207,7 @@ class TvDetailsCubit extends Cubit<TvDetailsCubitState> {
     var actorsData = data.actorsData =
         details.credits.cast.map((e) => TvDetailsActorData(name: e.name, character: e.character, profilePath: e.profilePath, id: e.id)).toList();
 
-    data.tvDetailsScoresData = TvDetailsScoresData(voteCount: details.voteCount, popularity: details.voteAverage, voteAverage: details.voteAverage);
+    data.tvDetailsScoresData = TvDetailsScoresData(voteCount: details.voteCount, popularity: details.popularity, voteAverage: details.voteAverage);
 
     var recommendationsData = data.recommendationsData = details.recommendations.recommendationsList
         .map((e) => TvDetailsRecommendationsData(id: e.id, name: e.name, posterPath: e.posterPath, backdropPath: e.backdropPath))

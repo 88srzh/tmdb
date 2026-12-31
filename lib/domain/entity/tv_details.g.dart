@@ -14,9 +14,7 @@ TVDetails _$TVDetailsFromJson(Map<String, dynamic> json) => TVDetails(
       episodeRunTime: (json['episode_run_time'] as List<dynamic>)
           .map((e) => e as int)
           .toList(),
-      firstAirDate: json['first_air_date'] == null
-          ? null
-          : DateTime.parse(json['first_air_date'] as String),
+      firstAirDate: parseDateFromString(json['first_air_date'] as String?),
       genres: (json['genres'] as List<dynamic>)
           .map((e) => Genre.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -25,9 +23,7 @@ TVDetails _$TVDetailsFromJson(Map<String, dynamic> json) => TVDetails(
       inProduction: json['in_production'] as bool,
       languages:
           (json['languages'] as List<dynamic>).map((e) => e as String).toList(),
-      lastAirDate: json['last_air_date'] == null
-          ? null
-          : DateTime.parse(json['last_air_date'] as String),
+      lastAirDate: parseDateFromString(json['last_air_date'] as String?),
       lastEpisodeToAir: json['last_episode_to_air'] == null
           ? null
           : LastEpisodeToAir.fromJson(
@@ -152,8 +148,8 @@ LastEpisodeToAir _$LastEpisodeToAirFromJson(Map<String, dynamic> json) =>
       episodeNumber: json['episode_number'] as int,
       id: json['id'] as int,
       name: json['name'] as String,
-      overview: json['overview'] as String,
-      productionCode: json['production_code'] as String,
+      overview: json['overview'] as String? ?? '',
+      productionCode: json['production_code'] as String? ?? '',
       seasonNumber: json['season_number'] as int,
       stillPath: json['still_path'] as String?,
       voteAverage: (json['vote_average'] as num).toDouble(),
@@ -225,9 +221,7 @@ Map<String, dynamic> _$ProductionCountryToJson(ProductionCountry instance) =>
     };
 
 Season _$SeasonFromJson(Map<String, dynamic> json) => Season(
-      airDate: json['air_date'] == null
-          ? null
-          : DateTime.parse(json['air_date'] as String),
+      airDate: parseDateFromString(json['air_date'] as String?),
       episodeCount: json['episode_count'] as int,
       id: json['id'] as int,
       name: json['name'] as String,

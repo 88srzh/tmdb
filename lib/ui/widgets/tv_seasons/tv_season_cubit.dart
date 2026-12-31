@@ -10,7 +10,7 @@ import 'package:intl/intl.dart';
 class TvSeasonCubit extends Cubit<TvSeasonCubitState> {
   final TvSeasonListBloc tvSeasonListBloc;
   late final StreamSubscription<TvSeasonState> tvSeasonsListBlocSubscription;
-  late DateFormat _dateFormat;
+  DateFormat _dateFormat = DateFormat.yMMMd();
 
   TvSeasonCubit({required this.tvSeasonListBloc}) : super(const TvSeasonCubitState(seasons: <TvSeasonDetailsData>[], localeTag: '')) {
     Future.microtask(

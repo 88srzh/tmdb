@@ -2,6 +2,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 // Project imports:
+import 'package:comics_db_app/domain/entity/data_parser.dart';
 import 'package:comics_db_app/domain/entity/tv_details_content_ratings.dart';
 import 'package:comics_db_app/domain/entity/tv_details_credits.dart';
 import 'package:comics_db_app/domain/entity/tv_details_keywords.dart';
@@ -15,12 +16,14 @@ class TVDetails {
   final String? backdropPath;
   final List<CreatedBy> createdBy;
   final List<int> episodeRunTime;
+  @JsonKey(fromJson: parseDateFromString)
   final DateTime? firstAirDate;
   final List<Genre> genres;
   final String homepage;
   final int id;
   final bool inProduction;
   final List<String> languages;
+  @JsonKey(fromJson: parseDateFromString)
   final DateTime? lastAirDate;
   final LastEpisodeToAir? lastEpisodeToAir;
   final String name;
@@ -138,7 +141,9 @@ class LastEpisodeToAir {
   final int episodeNumber;
   final int id;
   final String name;
+  @JsonKey(defaultValue: '')
   final String overview;
+  @JsonKey(defaultValue: '')
   final String productionCode;
   final int seasonNumber;
   final String? stillPath;
@@ -230,6 +235,7 @@ class ProductionCountry {
 
 @JsonSerializable(fieldRename: FieldRename.snake)
 class Season {
+  @JsonKey(fromJson: parseDateFromString)
   final DateTime? airDate;
   final int episodeCount;
   final int id;

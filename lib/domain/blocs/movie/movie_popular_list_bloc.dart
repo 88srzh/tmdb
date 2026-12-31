@@ -18,9 +18,10 @@ part 'movie_list_event.dart';
 part 'movie_list_state.dart';
 
 class MoviePopularListBloc extends Bloc<MovieListEvent, MovieListState> {
-  final _movieApiClient = MovieAndTvApiClient();
+  final MovieAndTvApiClient _movieApiClient;
 
-  MoviePopularListBloc(super.initialState) {
+  MoviePopularListBloc(super.initialState, {MovieAndTvApiClient? apiClient})
+      : _movieApiClient = apiClient ?? MovieAndTvApiClient() {
     on<MovieListEvent>(((event, emit) async {
       if (event is MovieListEventLoadNextPage) {
         await onMovieListEventLoadNextPage(event, emit);
@@ -61,7 +62,7 @@ class MoviePopularListBloc extends Bloc<MovieListEvent, MovieListState> {
   Future<MovieListContainer?> loadNextPage(
       MovieListContainer container, Future<MovieResponse> Function(int) loader) async {
     if (container.isComplete) return null;
-    final nextPage = state.movieContainer.currentPage + 1;
+    final nextPage = container.currentPage + 1;
     final result = await loader(nextPage);
     final movies = List<Movie>.from(container.movies)..addAll(result.movies);
     final newContainer = container.copyWith(

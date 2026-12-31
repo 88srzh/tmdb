@@ -12,6 +12,7 @@ class PeopleDetails {
   @JsonKey(fromJson: parseDateFromString)
   final DateTime? birthday;
   final String knownForDepartment;
+  @JsonKey(name: 'deathday')
   final String? dateOfDeath;
   final int id;
   final String name;

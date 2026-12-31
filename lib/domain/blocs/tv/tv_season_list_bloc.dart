@@ -14,9 +14,10 @@ part 'tv_season_event.dart';
 part 'tv_season_state.dart';
 
 class TvSeasonListBloc extends Bloc<TvSeasonEvent, TvSeasonState> {
-  final _tvApiClient = MovieAndTvApiClient();
+  final MovieAndTvApiClient _tvApiClient;
 
-  TvSeasonListBloc(super.initialState) {
+  TvSeasonListBloc(super.initialState, {MovieAndTvApiClient? apiClient})
+      : _tvApiClient = apiClient ?? MovieAndTvApiClient() {
     on<TvSeasonEvent>(((event, emit) async {
       if (event is TvSeasonEventLoadNextPage) {
         await onTvSeasonsListEventLoadNextPage(event, emit);
@@ -28,10 +29,10 @@ class TvSeasonListBloc extends Bloc<TvSeasonEvent, TvSeasonState> {
 
   Future<void> onTvSeasonsListEventLoadNextPage(TvSeasonEventLoadNextPage event, Emitter<TvSeasonState> emit) async {
     if (state.isNotSearchMode) {
-      final container = await _loadNextPage(state.tvSeasonContainer, (nextPage) async {
-        final result = await _tvApiClient.tvSeasonsDetails(event.tvId, event.locale, event.seasonNumber);
+      final container = await _loadNextPage(state.tvSeasonContainer, (seasonNumber) async {
+        final result = await _tvApiClient.tvSeasonsDetails(event.tvId, event.locale, seasonNumber);
         return result;
-      });
+      }, event.seasonNumber);
       if (container != null) {
         final newState = state.copyWith(tvSeasonContainer: container);
         emit(newState);
@@ -39,16 +40,22 @@ class TvSeasonListBloc extends Bloc<TvSeasonEvent, TvSeasonState> {
     }
   }
 
-  Future<TvSeasonContainer?> _loadNextPage(TvSeasonContainer container, Future<TvSeasonResponse> Function(int) loader) async {
+  Future<TvSeasonContainer?> _loadNextPage(
+    TvSeasonContainer container,
+    Future<TvSeasonResponse> Function(int) loader,
+    int seasonNumber,
+  ) async {
     if (container.isComplete) return null;
-    final nextPage = state.tvSeasonContainer.seasonNumber + 1;
-    final result = await loader(nextPage);
-    final tvs = List<TvSeasonDetails>.from(container.tvSeason)..addAll(result.seasonDetails);
-    final newContainer = container.copyWith(tvSeason: tvs);
+    final result = await loader(seasonNumber);
+    final newContainer = container.copyWith(
+      tvSeason: List.of(result.seasonDetails),
+      seasonNumber: seasonNumber,
+      isComplete: true,
+    );
     return newContainer;
   }
-}
 
-Future<void> onTvSeasonsListEventLoadReset(TvSeasonEventLoadReset event, Emitter<TvSeasonState> emit) async {
-  emit(const TvSeasonState.initial());
+  Future<void> onTvSeasonsListEventLoadReset(TvSeasonEventLoadReset event, Emitter<TvSeasonState> emit) async {
+    emit(const TvSeasonState.initial());
+  }
 }

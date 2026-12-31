@@ -3,6 +3,15 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'people_details_credits.g.dart';
 
+String _readCreditTitle(Map<dynamic, dynamic> json, String key) =>
+    (json[key] ?? json['name'] ?? '') as String;
+
+String _readOriginalTitle(Map<dynamic, dynamic> json, String key) =>
+    (json[key] ?? json['original_name'] ?? '') as String;
+
+String _readReleaseDate(Map<dynamic, dynamic> json, String key) =>
+    (json[key] ?? json['first_air_date'] ?? '') as String;
+
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class PeopleDetailsCredits {
   final List<Actor> cast;
@@ -20,14 +29,18 @@ class PeopleDetailsCredits {
 class Actor {
   final String character;
   final String creditId;
+  @JsonKey(readValue: _readReleaseDate)
   final String releaseDate;
   final int voteCount;
+  @JsonKey(defaultValue: false)
   final bool video;
   final bool adult;
   final double voteAverage;
+  @JsonKey(readValue: _readCreditTitle)
   final String title;
   final List<int> genreIds;
   final String originalLanguage;
+  @JsonKey(readValue: _readOriginalTitle)
   final String originalTitle;
   final double popularity;
   final int id;
@@ -64,18 +77,22 @@ class Employee {
   final int id;
   final String department;
   final String originalLanguage;
+  @JsonKey(readValue: _readOriginalTitle)
   final String originalTitle;
   final String job;
   final String overview;
   final int voteCount;
+  @JsonKey(defaultValue: false)
   final bool video;
   final String? posterPath;
   final String? backdropPath;
+  @JsonKey(readValue: _readCreditTitle)
   final String title;
   final double popularity;
   final List<int> genreIds;
   final double voteAverage;
   final bool adult;
+  @JsonKey(readValue: _readReleaseDate)
   final String releaseDate;
   final String creditId;
 

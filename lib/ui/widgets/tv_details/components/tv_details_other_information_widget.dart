@@ -35,9 +35,12 @@ class TvDetailsOtherInformationWidget extends StatelessWidget {
               itemCount: cubit.state.networks.length,
               itemBuilder: (context, index) {
                 final String? logoPath = cubit.state.networks[index].logoPath;
+                if (logoPath == null || logoPath.isEmpty) {
+                  return Image.asset(AppImages.noImageAvailable, width: 100.0);
+                }
                 return CachedNetworkImage(
                   width: 100.0,
-                  imageUrl: ImageDownloader.imageUrl(logoPath!),
+                  imageUrl: ImageDownloader.imageUrl(logoPath),
                   placeholder: (context, url) => const LoadingIndicatorWidget(),
                   errorWidget: (context, url, dynamic error) => Image.asset(AppImages.noImageAvailable),
                 );

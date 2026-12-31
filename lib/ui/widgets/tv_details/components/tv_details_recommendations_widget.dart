@@ -54,7 +54,7 @@ class _TvDetailsRecommendationsListWidget extends StatelessWidget {
         child: Scrollbar(
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            itemCount: 5,
+            itemCount: recommendationsData.length,
             itemExtent: 220,
             itemBuilder: (BuildContext context, int index) {
               return Padding(

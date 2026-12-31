@@ -8,6 +8,9 @@ part 'trending_all.freezed.dart';
 
 part 'trending_all.g.dart';
 
+String? _readPosterOrProfilePath(Map<dynamic, dynamic> json, String key) =>
+    (json[key] ?? json['profile_path']) as String?;
+
 enum MediaType { movie, tv, person }
 
 extension MediaTypeAsString on MediaType {
@@ -27,21 +30,21 @@ extension MediaTypeAsString on MediaType {
 class TrendingAll with _$TrendingAll {
   @JsonSerializable(explicitToJson: true, fieldRename: FieldRename.snake)
   factory TrendingAll({
-    String? posterPath,
+    @JsonKey(readValue: _readPosterOrProfilePath) String? posterPath,
     required bool adult,
-    required String overview,
+    @JsonKey(defaultValue: '') required String overview,
     @JsonKey(fromJson: parseDateFromString) DateTime? releaseDate,
-    required List<int> genreIds,
+    @JsonKey(defaultValue: <int>[]) required List<int> genreIds,
     required int id,
     required String? originalTitle,
     required String? originalName,
-    required String originalLanguage,
+    @JsonKey(defaultValue: '') required String originalLanguage,
     required String? title,
     String? backdropPath,
     required double popularity,
-    required int voteCount,
+    @JsonKey(defaultValue: 0) required int voteCount,
     required bool? video,
-    required double voteAverage,
+    @JsonKey(defaultValue: 0.0) required double voteAverage,
     required String mediaType,
     required String? name,
     @JsonKey(fromJson: parseDateFromString) DateTime? firstAirDate,

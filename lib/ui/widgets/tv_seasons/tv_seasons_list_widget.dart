@@ -1,5 +1,4 @@
 // Flutter imports:
-import 'package:comics_db_app/ui/navigation/main_navigation.dart';
 import 'package:flutter/material.dart';
 
 // Package imports:
@@ -26,18 +25,11 @@ class TvSeasonsListWidget extends StatefulWidget {
 }
 
 class _TvSeasonsListWidgetState extends State<TvSeasonsListWidget> {
-  late Future<String> lazyValue;
+  late Future<String> lazyValue = Future.value('loaded');
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    Future<String> loadingDelay() {
-      Duration duration = const Duration(seconds: 2);
-
-      return Future.delayed(duration, () => 'It took ${duration.inSeconds}');
-    }
-
-    lazyValue = loadingDelay();
     final locale = Localizations.localeOf(context);
     context.read<TvDetailsCubit>().setupTvDetailsLocale(context, locale.languageCode);
   }
@@ -46,7 +38,6 @@ class _TvSeasonsListWidgetState extends State<TvSeasonsListWidget> {
   Widget build(BuildContext context) {
     var cubit = context.watch<TvDetailsCubit>();
     var seasonsData = cubit.data.seasonData;
-    if (seasonsData.isEmpty) return const SizedBox.shrink();
     final String name = cubit.state.name;
     return FutureBuilder(
       future: lazyValue,
@@ -64,8 +55,11 @@ class _TvSeasonsListWidgetState extends State<TvSeasonsListWidget> {
                 itemExtent: 165,
                 itemBuilder: (BuildContext context, int index) {
                   return InkWell(
-                    // onTap: () => cubit.tapToSeeListOfEpisodes(context, index, seasonNumber),
-                    onTap: () => Navigator.of(context).pushNamed(MainNavigationRouteNames.tvDetailsListOfEpisodes),
+                    onTap: () => cubit.tapToSeeListOfEpisodes(
+                      context,
+                      index,
+                      seasonsData[index].seasonNumber,
+                    ),
                     child: _TvDetailsSeasonsListRowWidget(
                       index: index,
                     ),

@@ -7,11 +7,11 @@ part 'tv_season_response.g.dart';
 class TvSeasonResponse {
   @JsonKey(name: 'episodes')
   List<TvSeasonDetails> seasonDetails;
-  final String airDate;
+  final String? airDate;
   final String name;
   final String overview;
   final int id;
-  final String posterPath;
+  final String? posterPath;
   final int seasonNumber;
   final double voteAverage;
 

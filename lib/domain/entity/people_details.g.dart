@@ -10,7 +10,7 @@ PeopleDetails _$PeopleDetailsFromJson(Map<String, dynamic> json) =>
     PeopleDetails(
       birthday: parseDateFromString(json['birthday'] as String?),
       knownForDepartment: json['known_for_department'] as String,
-      dateOfDeath: json['date_of_death'] as String?,
+      dateOfDeath: json['deathday'] as String?,
       id: json['id'] as int,
       name: json['name'] as String,
       alsoKnownAs: (json['also_known_as'] as List<dynamic>)

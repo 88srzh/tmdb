@@ -22,21 +22,12 @@ class TvDetailsSeasonDetailsListWidget extends StatefulWidget {
 }
 
 class _TvDetailsSeasonDetailsListWidgetState extends State<TvDetailsSeasonDetailsListWidget> {
-  late Future<String> lazyValue;
-  
+  late Future<String> lazyValue = Future.value('loaded');
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    Future<String> loadingDelay() {
-      Duration duration = const Duration(seconds: 2);
-
-      return Future.delayed(duration, () => 'It took ${duration.inSeconds}');
-    }
-
-    lazyValue = loadingDelay();
     final locale = Localizations.localeOf(context);
-    // TODO fix seasonNumber and tvId
     context.read<TvSeasonCubit>().setupTvSeasonLocale(locale.languageCode, widget.seasonNumber, widget.tvId);
   }
 
@@ -47,7 +38,7 @@ class _TvDetailsSeasonDetailsListWidgetState extends State<TvDetailsSeasonDetail
       future: lazyValue,
       builder: (context, snapshot) {
         return Scaffold(
-          appBar: const CustomDetailsAppBar(title: '123'),
+          appBar: CustomDetailsAppBar(title: 'Season ${widget.seasonNumber}'),
           body: Stack(
             children: [
               ListView.builder(
@@ -59,12 +50,10 @@ class _TvDetailsSeasonDetailsListWidgetState extends State<TvDetailsSeasonDetail
                 itemCount: cubit.state.seasons.length,
                 itemExtent: 465,
                 itemBuilder: (BuildContext context, int index) {
-                  cubit.showedAllEpisodesAtIndex(index, cubit.state.seasons[index].id);
                   final episode = cubit.state.seasons[index];
                   // final int  seasonId = seasonsData[index].id;
                   // final int seasonNumber = seasonsData[index].seasonNumber;
                   return InkWell(
-                    // onTap: () => cubit.on(context, index),
                     child: _TvDetailsSeasonDetailsListRowWidget(
                       index: index,
                       episode: episode,

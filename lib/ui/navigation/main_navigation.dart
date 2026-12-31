@@ -1,5 +1,4 @@
 // Flutter imports:
-import 'package:comics_db_app/ui/widgets/tv_details/components/tv_details_season_details_list_widget.dart';
 import 'package:flutter/material.dart';
 
 // Project imports:
@@ -124,10 +123,12 @@ class MainNavigation {
         );
       case MainNavigationRouteNames.tvDetailsListOfEpisodes:
         final arguments = settings.arguments;
-        final tvId = arguments is int ? arguments : 0;
-        final seasonNumber = arguments is int ? arguments : 0;
+        final tvId = arguments is List && arguments.isNotEmpty && arguments[0] is int ? arguments[0] as int : 0;
+        final seasonNumber = arguments is List && arguments.length > 1 && arguments[1] is int
+            ? arguments[1] as int
+            : 0;
         return MaterialPageRoute(
-          builder: (context) => TvDetailsSeasonDetailsListWidget(tvId: tvId, seasonNumber: seasonNumber),
+          builder: (_) => _screenFactory.tvDetailsListOfEpisodes(tvId, seasonNumber),
         );
       default:
         const widget = Text('Navigation error ');
