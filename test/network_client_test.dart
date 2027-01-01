@@ -296,6 +296,23 @@ void main() {
       expect(fakeNetwork.lastPath, '/tv/77/account_states');
     });
   });
+
+  group('MovieAndTvApiClient keyword details', () {
+    test('requests /keyword/{id} and parses id and name payload', () async {
+      final fakeNetwork = _FakeNetworkClient(<String, dynamic>{
+        'id': 123,
+        'name': 'space',
+      });
+      final api = MovieAndTvApiClient(networkClient: fakeNetwork);
+
+      final keyword = await api.keywordDetails(123, 'en-US');
+
+      expect(fakeNetwork.lastPath, '/keyword/123');
+      expect(fakeNetwork.lastParameters, containsPair('language', 'en-US'));
+      expect(keyword.id, 123);
+      expect(keyword.name, 'space');
+    });
+  });
 }
 
 class _FakeNetworkClient extends NetworkClient {

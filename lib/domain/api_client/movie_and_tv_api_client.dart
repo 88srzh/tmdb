@@ -7,6 +7,7 @@ import 'package:comics_db_app/configuration/configuration.dart';
 import 'package:comics_db_app/domain/api_client/network_client.dart';
 import 'package:comics_db_app/domain/entity/account_details.dart';
 import 'package:comics_db_app/domain/entity/movie_details.dart';
+import 'package:comics_db_app/domain/entity/movie_details_keywords.dart';
 import 'package:comics_db_app/domain/entity/movie_response.dart';
 import 'package:comics_db_app/domain/entity/people_details.dart';
 import 'package:comics_db_app/domain/entity/people_response.dart';
@@ -430,15 +431,15 @@ class MovieAndTvApiClient {
     return result;
   }
 
-  Future<MovieResponse> keywordDetails(int keywordId, String locale) async {
-    MovieResponse parser(dynamic json) {
+  Future<MovieDetailsKeywordsResult> keywordDetails(int keywordId, String locale) async {
+    MovieDetailsKeywordsResult parser(dynamic json) {
       final jsonMap = json as Map<String, dynamic>;
-      final response = MovieResponse.fromJson(jsonMap);
+      final response = MovieDetailsKeywordsResult.fromJson(jsonMap);
       return response;
     }
 
     final result = _networkClient.get(
-      'keyword/$keywordId',
+      '/keyword/$keywordId',
       parser,
       <String, dynamic>{
         'api_key': Configuration.apiKey,
