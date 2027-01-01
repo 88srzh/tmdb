@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 // Project imports:
 import 'package:comics_db_app/generated/l10n.dart';
+import 'package:comics_db_app/domain/blocs/locale/locale_cubit.dart';
 import 'package:comics_db_app/ui/components/custom_appbar_widget.dart';
 import 'package:comics_db_app/ui/components/custom_favorite_floating_action_button.dart';
 import 'package:comics_db_app/ui/components/custom_rate_floating_action_button.dart';
@@ -57,12 +58,8 @@ class _MovieDetailsWidgetState extends State<MovieDetailsWidget> {
         if (snapshot.hasData) {
           return Scaffold(
             appBar: CustomAppBar(
-              onTapRu: () => setState(() {
-                S.load(const Locale('ru'));
-              }),
-              onTapEn: () => setState(() {
-                S.load(const Locale('en'));
-              }),
+              onTapRu: () => context.read<LocaleCubit>().setLocale(const Locale('ru')),
+              onTapEn: () => context.read<LocaleCubit>().setLocale(const Locale('en')),
             ),
             // appBar: const CustomDetailsAppBar(title: ''),
             floatingActionButton: Wrap(

@@ -1,5 +1,6 @@
 // Flutter imports:
 import 'package:comics_db_app/generated/l10n.dart';
+import 'package:comics_db_app/domain/blocs/locale/locale_cubit.dart';
 import 'package:comics_db_app/ui/components/custom_appbar_widget.dart';
 import 'package:comics_db_app/ui/widgets/movie_details/components/director_widget.dart';
 import 'package:comics_db_app/ui/widgets/tv_details/components/tv_details_keywords_widget.dart';
@@ -57,12 +58,8 @@ class _TvDetailsWidgetState extends State<TvDetailsWidget> {
         if (snapshot.hasData) {
           return Scaffold(
             appBar: CustomAppBar(
-              onTapRu: () => setState(() {
-                S.load(const Locale('ru'));
-              }),
-              onTapEn: () => setState(() {
-                S.load(const Locale('en'));
-              }),
+              onTapRu: () => context.read<LocaleCubit>().setLocale(const Locale('ru')),
+              onTapEn: () => context.read<LocaleCubit>().setLocale(const Locale('en')),
             ),
             floatingActionButton: Wrap(
               direction: Axis.horizontal,

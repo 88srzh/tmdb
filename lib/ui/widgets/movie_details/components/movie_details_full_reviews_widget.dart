@@ -1,4 +1,5 @@
 import 'package:comics_db_app/core/dark_theme_colors.dart';
+import 'package:comics_db_app/domain/blocs/locale/locale_cubit.dart';
 import 'package:comics_db_app/domain/blocs/theme/theme_bloc.dart';
 import 'package:comics_db_app/resources/resources.dart';
 import 'package:comics_db_app/ui/components/custom_appbar_widget.dart';
@@ -40,12 +41,8 @@ class _MovieDetailsFullReviewsListWidgetState extends State<MovieDetailsFullRevi
     if (reviewsData.isEmpty) return const SizedBox.shrink();
     return Scaffold(
       appBar: CustomAppBar(
-        onTapRu: () => setState(() {
-          S.load(const Locale('ru'));
-        }),
-        onTapEn: () => setState(() {
-          S.load(const Locale('en'));
-        }),
+        onTapRu: () => context.read<LocaleCubit>().setLocale(const Locale('ru')),
+        onTapEn: () => context.read<LocaleCubit>().setLocale(const Locale('en')),
       ),
       body: _MovieDetailsFullReviewsColumnWidget(reviewsData: reviewsData),
     );

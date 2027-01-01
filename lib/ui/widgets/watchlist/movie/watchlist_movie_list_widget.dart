@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 // Project imports:
 import 'package:comics_db_app/domain/api_client/image_downloader.dart';
+import 'package:comics_db_app/domain/blocs/locale/locale_cubit.dart';
 import 'package:comics_db_app/domain/blocs/theme/theme_bloc.dart';
 import 'package:comics_db_app/resources/resources.dart';
 import 'package:comics_db_app/ui/components/custom_appbar_widget.dart';
@@ -36,8 +37,8 @@ class _WatchlistMovieWidgetState extends State<WatchlistMovieWidget> {
     final locale = Localizations.localeOf(context);
     return Scaffold(
       appBar: CustomAppBar(
-        onTapRu: () {},
-        onTapEn: () {},
+        onTapRu: () => context.read<LocaleCubit>().setLocale(const Locale('ru')),
+        onTapEn: () => context.read<LocaleCubit>().setLocale(const Locale('en')),
       ),
       floatingActionButton: FloatingActionButton(
         elevation: 0.0,
