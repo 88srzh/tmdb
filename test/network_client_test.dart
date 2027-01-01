@@ -92,6 +92,59 @@ void main() {
     });
   });
 
+  group('MovieAndTvApiClient person details', () {
+    test('requests combined_credits and parses combined_credits payload without credits key', () async {
+      final fakeNetwork = _FakeNetworkClient(<String, dynamic>{
+        'birthday': '1970-01-01',
+        'deathday': null,
+        'known_for_department': 'Acting',
+        'id': 7,
+        'name': 'Jane Doe',
+        'also_known_as': <dynamic>[],
+        'gender': 1,
+        'biography': 'Bio',
+        'popularity': 10.5,
+        'place_of_birth': 'City',
+        'profile_path': '/profile.jpg',
+        'adult': false,
+        'imdb_id': 'nm123',
+        'homepage': null,
+        'combined_credits': <String, dynamic>{
+          'cast': <dynamic>[
+            <String, dynamic>{
+              'character': 'Guest',
+              'credit_id': 'c1',
+              'first_air_date': '2019-02-03',
+              'vote_count': 4,
+              'adult': false,
+              'vote_average': 8.0,
+              'name': 'TV Show',
+              'genre_ids': <dynamic>[2],
+              'original_language': 'en',
+              'original_name': 'TV Show',
+              'popularity': 3.0,
+              'id': 22,
+              'backdrop_path': null,
+              'overview': 'TV overview',
+              'poster_path': null,
+              'media_type': 'tv',
+            },
+          ],
+          'crew': <dynamic>[],
+        },
+      });
+      final api = MovieAndTvApiClient(networkClient: fakeNetwork);
+
+      final details = await api.popularPeopleDetails(7, 'en');
+
+      expect(fakeNetwork.lastPath, '/person/7');
+      expect(fakeNetwork.lastParameters, containsPair('append_to_response', 'combined_credits'));
+      expect(details.id, 7);
+      expect(details.credits.cast.single.title, 'TV Show');
+      expect(details.credits.cast.single.releaseDate, '2019-02-03');
+    });
+  });
+
   group('MovieAndTvApiClient TV account states', () {
     test('isWatchlistTv reads watchlist flag and isFavoriteTv reads favorite flag from account_states', () async {
       final fakeNetwork = _FakeNetworkClient(<String, dynamic>{'favorite': false, 'watchlist': true});

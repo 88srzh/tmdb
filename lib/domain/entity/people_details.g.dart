@@ -25,7 +25,7 @@ PeopleDetails _$PeopleDetailsFromJson(Map<String, dynamic> json) =>
       imdbId: json['imdb_id'] as String?,
       homepage: json['homepage'] as String?,
       credits: PeopleDetailsCredits.fromJson(
-          json['credits'] as Map<String, dynamic>),
+          _readCredits(json, 'combined_credits') as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$PeopleDetailsToJson(PeopleDetails instance) =>
@@ -44,5 +44,5 @@ Map<String, dynamic> _$PeopleDetailsToJson(PeopleDetails instance) =>
       'adult': instance.adult,
       'imdb_id': instance.imdbId,
       'homepage': instance.homepage,
-      'credits': instance.credits.toJson(),
+      'combined_credits': instance.credits.toJson(),
     };

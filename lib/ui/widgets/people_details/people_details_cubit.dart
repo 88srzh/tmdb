@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 // Project imports:
+import 'package:comics_db_app/domain/api_client/api_client_exception.dart';
 import 'package:comics_db_app/domain/entity/people.dart';
 import 'package:comics_db_app/domain/entity/people_details.dart';
 import 'package:comics_db_app/domain/services/people_service.dart';
@@ -66,8 +67,14 @@ class PeopleDetailsCubit extends Cubit<PeopleDetailsCubitState> {
   }
 
   Future<void> loadPeopleDetails(BuildContext context) async {
-    final details = await _peopleDetailsService.loadPeopleDetails(id: peopleId, locale: state.localeTag);
-    await updateData(details.details);
+    try {
+      final details = await _peopleDetailsService.loadPeopleDetails(id: peopleId, locale: state.localeTag);
+      await updateData(details.details);
+    } on ApiClientException catch (e) {
+      debugPrint('Failed to load person $peopleId: ${e.type}');
+    } catch (e, stackTrace) {
+      debugPrint('Failed to load person $peopleId: $e\n$stackTrace');
+    }
   }
 
   Future<void> setupPeopleDetailsLocale(BuildContext context, String localeTag) async {
