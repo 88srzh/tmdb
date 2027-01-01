@@ -100,6 +100,7 @@ class FakeApiClient extends MovieAndTvApiClient {
   final List<int> searchPeoplePages = [];
   final List<int> trendingAllPages = [];
   final List<int> seasonNumbers = [];
+  final List<int> onTheAirPages = [];
 
   MovieResponse _movieResponse(int page, {required bool search}) {
     final base = page * 1000 + (search ? 0 : 500);
@@ -167,9 +168,10 @@ class FakeApiClient extends MovieAndTvApiClient {
       _tvResponse(page, search: false);
 
   @override
-  Future<TVResponse> discoverOnTheAirTodayTV(int page, String locale, String apiKey, bool includeAdult, String sortBy,
-          String dateTimeMaximum, int firstAirDateYear) async =>
-      _tvResponse(page, search: false);
+  Future<TVResponse> onTheAirTV(int page, String locale, String apiKey) async {
+    onTheAirPages.add(page);
+    return _tvResponse(page, search: false);
+  }
 
   @override
   Future<PeopleResponse> popularPeople(int page, String locale, String apiKey) async {
@@ -266,6 +268,18 @@ void main() {
   });
 
   group('TV list blocs search pagination', () {
+    test('onTheAir browse loads from onTheAir endpoint method', () async {
+      final api = FakeApiClient();
+      final bloc = TvOnTheAirListBloc(const TvListState.initial(), apiClient: api);
+
+      bloc.add(const TvListEventLoadNextPage(locale: 'en'));
+      await _waitFor(() => bloc.state.tvContainer.currentPage == 1);
+
+      expect(api.onTheAirPages, [1]);
+      expect(bloc.state.tvContainer.tvs.map((t) => t.id), [1501, 1502]);
+      await bloc.close();
+    });
+
     final builders = <String, Bloc<TvListEvent, TvListState> Function(FakeApiClient)>{
       'popular': (api) => TvPopularListBloc(const TvListState.initial(), apiClient: api),
       'topRated': (api) => TvTopRatedListBloc(const TvListState.initial(), apiClient: api),
