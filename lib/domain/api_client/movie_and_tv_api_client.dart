@@ -12,6 +12,7 @@ import 'package:comics_db_app/domain/entity/people_details.dart';
 import 'package:comics_db_app/domain/entity/people_response.dart';
 import 'package:comics_db_app/domain/entity/trending_all_response.dart';
 import 'package:comics_db_app/domain/entity/tv_details.dart';
+import 'package:comics_db_app/domain/entity/tv_episode_details.dart';
 import 'package:comics_db_app/domain/entity/tv_response.dart';
 import 'package:comics_db_app/domain/entity/tv_season_response.dart';
 
@@ -534,10 +535,10 @@ class MovieAndTvApiClient {
     return result;
   }
 
-  Future<TVDetails> tvEpisodeDetails(int tvId, String locale, int seasonNumber, int episodeNumber) async {
-    TVDetails parser(dynamic json) {
+  Future<TvEpisodeDetails> tvEpisodeDetails(int tvId, String locale, int seasonNumber, int episodeNumber) async {
+    TvEpisodeDetails parser(dynamic json) {
       final jsonMap = json as Map<String, dynamic>;
-      final response = TVDetails.fromJson(jsonMap);
+      final response = TvEpisodeDetails.fromJson(jsonMap);
       return response;
     }
 

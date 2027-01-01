@@ -179,6 +179,75 @@ void main() {
     });
   });
 
+  group('MovieAndTvApiClient tvEpisodeDetails', () {
+    test('parses episode payload instead of TVDetails', () async {
+      final fakeNetwork = _FakeNetworkClient(<String, dynamic>{
+        'air_date': '2023-03-01',
+        'episode_number': 1,
+        'episode_type': 'standard',
+        'id': 12345,
+        'name': 'Episode One',
+        'overview': 'Episode overview',
+        'production_code': '2X01',
+        'runtime': 52,
+        'season_number': 2,
+        'show_id': 77,
+        'still_path': null,
+        'vote_average': 8.4,
+        'vote_count': 100,
+        'crew': <dynamic>[
+          <String, dynamic>{
+            'department': 'Directing',
+            'job': 'Director',
+            'credit_id': 'crew-1',
+            'adult': false,
+            'gender': 2,
+            'id': 11,
+            'known_for_department': 'Directing',
+            'name': 'Jane Director',
+            'original_name': 'Jane Director',
+            'popularity': 3.5,
+            'profile_path': null,
+          },
+        ],
+        'guest_stars': <dynamic>[
+          <String, dynamic>{
+            'character': 'Guest',
+            'credit_id': 'guest-1',
+            'order': 0,
+            'adult': false,
+            'gender': 1,
+            'id': 22,
+            'known_for_department': 'Acting',
+            'name': 'John Guest',
+            'original_name': 'John Guest',
+            'popularity': 2.0,
+            'profile_path': '/guest.jpg',
+          },
+        ],
+        'credits': <String, dynamic>{
+          'cast': <dynamic>[],
+          'crew': <dynamic>[],
+          'guest_stars': <dynamic>[],
+        },
+      });
+      final api = MovieAndTvApiClient(networkClient: fakeNetwork);
+
+      final episode = await api.tvEpisodeDetails(77, 'en-US', 2, 1);
+
+      expect(fakeNetwork.lastPath, '/tv/77/season/2/episode/1');
+      expect(fakeNetwork.lastParameters, containsPair('language', 'en-US'));
+      expect(episode.id, 12345);
+      expect(episode.showId, 77);
+      expect(episode.seasonNumber, 2);
+      expect(episode.episodeNumber, 1);
+      expect(episode.name, 'Episode One');
+      expect(episode.stillPath, isNull);
+      expect(episode.crew.single.name, 'Jane Director');
+      expect(episode.guestStars.single.profilePath, '/guest.jpg');
+    });
+  });
+
   group('MovieAndTvApiClient TV account states', () {
     test('isWatchlistTv reads watchlist flag and isFavoriteTv reads favorite flag from account_states', () async {
       final fakeNetwork = _FakeNetworkClient(<String, dynamic>{'favorite': false, 'watchlist': true});
