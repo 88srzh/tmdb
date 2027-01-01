@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 // Project imports:
 import 'package:comics_db_app/domain/api_client/image_downloader.dart';
+import 'package:comics_db_app/resources/resources.dart';
 import 'package:comics_db_app/ui/navigation/main_navigation.dart';
 import 'package:comics_db_app/ui/widgets/movie_top_rated/top_rated_movie_list_cubit.dart';
 
@@ -48,7 +49,10 @@ class _TopRatedMovieWidgetState extends State<TopRatedMovieWidget> {
               onTap: () => onMovieTap(context, index),
               child: backdropPath != null
                   // TODO: may be wrap in fitted box
-                  ? Image.network(ImageDownloader.imageUrl(backdropPath))
+                  ? Image.network(
+                      ImageDownloader.imageUrl(backdropPath),
+                      errorBuilder: (context, error, stackTrace) => Image.asset(AppImages.imageNotAvailableHorizontal, fit: BoxFit.cover),
+                    )
                   : const SizedBox.shrink(),
             ),
           ),
