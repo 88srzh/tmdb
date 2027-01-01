@@ -93,7 +93,10 @@ class _PeopleActorListItemWidget extends StatelessWidget {
     final characterId = character.id;
     final posterPath = character.posterPath;
     return InkWell(
-      onTap: () => Navigator.of(context).pushNamed(MainNavigationRouteNames.movieDetails, arguments: characterId),
+      onTap: () => Navigator.of(context).pushNamed(
+        character.mediaType == 'tv' ? MainNavigationRouteNames.tvDetails : MainNavigationRouteNames.movieDetails,
+        arguments: characterId,
+      ),
       child: Padding(
         padding: const EdgeInsets.only(right: 10.0, bottom: 10.0),
         child: DecoratedBox(
