@@ -7,31 +7,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 // Project imports:
 import 'package:comics_db_app/domain/blocs/theme/theme_bloc.dart';
 
-class AccountSettingsThemeCardWidget extends StatefulWidget {
+class AccountSettingsThemeCardWidget extends StatelessWidget {
   const AccountSettingsThemeCardWidget({super.key, required this.headingText});
   final String headingText;
 
   @override
-  State<AccountSettingsThemeCardWidget> createState() => _AccountSettingsThemeCardWidgetState();
-}
-
-class _AccountSettingsThemeCardWidgetState extends State<AccountSettingsThemeCardWidget> {
-  bool change = false;
-
-  @override
   Widget build(BuildContext context) {
+    final themeBloc = context.watch<ThemeBloc>();
     return SwitchListTile(
-      value: change,
-      onChanged: (bool value) {
-        setState(
-          () {
-            context.read<ThemeBloc>().add(const ThemeEvent());
-            change = value;
-          },
-        );
-      },
+      value: !themeBloc.isDarkTheme,
+      onChanged: (_) => themeBloc.add(const ThemeEvent()),
       title: Text(
-        widget.headingText,
+        headingText,
         style: Theme.of(context).textTheme.displayMedium,
       ),
     );

@@ -5,7 +5,7 @@ class ThemePreferences {
 
   Future<void> setTheme(bool value) async {
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
-    sharedPreferences.setBool(themeKey, value);
+    await sharedPreferences.setBool(themeKey, value);
   }
 
   Future<bool> getTheme() async {
