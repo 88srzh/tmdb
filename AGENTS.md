@@ -1,0 +1,7 @@
+# AGENTS.md
+
+## Журнал работы в Obsidian и автокоммит записей
+
+- Агент ведёт журнал работы в Obsidian vault `/home/srzh/Projects/obsidian` (перед первой записью читать `/home/srzh/Projects/obsidian/AGENTS.md` и глобальный `~/.kimi-code/AGENTS.md`). Записи — по правилам vault: для проекта с карточкой `projects/<проект>/index.md` в `projects/<проект>/worklog.md`, иначе в `daily/DD.MM.YYYY.md` в раздел `## Журнал агента`. Без паролей, токенов и значений `.env`; не трогать блоки `POTOK:START`…`POTOK:END` и `PROJECT_STATUS:START`…`PROJECT_STATUS:END`; `[[wiki-ссылки]]` только на существующие проверенные заметки.
+- **Главное правило — автоматический коммит и push записей в Obsidian:** после каждого изменения или создания записей агента в Obsidian агент **сразу автоматически делает коммит и push в git vault (`/home/srzh/Projects/obsidian`) без отдельного запроса пользователя**. Порядок: из корня vault запустить `python3 scripts/vault_check.py` → проверить `git status` и `git diff` → `git add` **только своих** изменённых/созданных файлов (никакого `git add -A` поверх чужих несохранённых правок) → коммит на английском языке → `git push` в текущую ветку `origin`. При `non-fast-forward` — после своего коммита `git pull --rebase --autostash origin <ветка>` и повторный push (при конфликте — `git rebase --abort` и сообщить пользователю). Force-push запрещён.
+- Автокоммит и push относятся **только к записям журнала в Obsidian vault**, а не к коду этого проекта: код коммитится и пушится по обычному процессу репозитория (ветка и PR там, где это принято).
