@@ -6,9 +6,17 @@ import 'package:comics_db_app/domain/data_providers/session_data_provider.dart';
 import 'package:comics_db_app/ui/widgets/tv_details/components/tv_details_local.dart';
 
 class TvService {
-  final _tvApiClient = MovieAndTvApiClient();
-  final _sessionDataProvider = SessionDataProvider();
-  final _accountApiClient = AccountApiClient();
+  final MovieAndTvApiClient _tvApiClient;
+  final SessionDataProvider _sessionDataProvider;
+  final AccountApiClient _accountApiClient;
+
+  TvService({
+    MovieAndTvApiClient? tvApiClient,
+    SessionDataProvider? sessionDataProvider,
+    AccountApiClient? accountApiClient,
+  })  : _tvApiClient = tvApiClient ?? MovieAndTvApiClient(),
+        _sessionDataProvider = sessionDataProvider ?? SessionDataProvider(),
+        _accountApiClient = accountApiClient ?? AccountApiClient();
 
   Future<TvDetailsLocal> loadTvDetails({required int tvId, required String locale}) async {
     final tvDetails = await _tvApiClient.tvDetails(tvId, locale);
@@ -37,7 +45,9 @@ class TvService {
     final sessionId = await _sessionDataProvider.getSessionId();
     final accountId = await _sessionDataProvider.getAccountId();
 
-    if (sessionId == null || accountId == null) return;
+    if (sessionId == null || accountId == null) {
+      throw ApiClientException(ApiClientExceptionType.sessionExpired);
+    }
     await _accountApiClient.markAsFavorite(
       accountId: accountId,
       sessionId: sessionId,
@@ -51,7 +61,9 @@ class TvService {
     final sessionId = await _sessionDataProvider.getSessionId();
     final accountId = await _sessionDataProvider.getAccountId();
 
-    if (sessionId == null || accountId == null) return;
+    if (sessionId == null || accountId == null) {
+      throw ApiClientException(ApiClientExceptionType.sessionExpired);
+    }
     // TODO watch may be i can disable duplicate with media type for other methods
     await _accountApiClient.markAsWatchlist(
       accountId: accountId,
