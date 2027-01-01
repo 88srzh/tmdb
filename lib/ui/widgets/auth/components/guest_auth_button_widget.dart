@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 // Project imports:
 import 'package:comics_db_app/core/app_colors.dart';
 import 'package:comics_db_app/domain/blocs/auth/auth_view_cubit_state.dart';
-import 'package:comics_db_app/ui/navigation/main_navigation.dart';
 import 'package:comics_db_app/ui/widgets/auth/auth_view_cubit.dart';
 
 class GuestAuthButtonWidget extends StatelessWidget {
@@ -15,15 +14,13 @@ class GuestAuthButtonWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO add guest session
     final cubit = context.watch<AuthViewCubit>();
-    // final canStart = cubit.state is AuthGuestProgressState;
+    final isGuestAuthInProgress = cubit.state is AuthGuestProgressState;
     onPressed() {
       cubit.guestAuth();
-      Navigator.of(context).popAndPushNamed(MainNavigationRouteNames.mainScreen);
     }
 
-    final child = cubit.state is AuthGuestProgressState
+    final child = isGuestAuthInProgress
         ? const SizedBox(
             width: 15,
             height: 15,
@@ -31,7 +28,7 @@ class GuestAuthButtonWidget extends StatelessWidget {
           )
         : const Text('Guest login');
     return ElevatedButton(
-      onPressed: onPressed,
+      onPressed: isGuestAuthInProgress ? null : onPressed,
       style: ElevatedButton.styleFrom(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),

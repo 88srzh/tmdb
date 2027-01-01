@@ -2,7 +2,6 @@
 import 'dart:async';
 
 // Package imports:
-import 'package:comics_db_app/domain/api_client/auth_api_client.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 // Project imports:
@@ -13,7 +12,6 @@ import 'package:comics_db_app/domain/blocs/auth/auth_view_cubit_state.dart';
 class AuthViewCubit extends Cubit<AuthViewCubitState> {
   final AuthBloc authBloc;
   late final StreamSubscription<AuthState> authBlocSubscription;
-  final authApiClient = AuthApiClient();
 
   AuthViewCubit(super.initialState, this.authBloc) {
     _onState(authBloc.state);
@@ -31,12 +29,8 @@ class AuthViewCubit extends Cubit<AuthViewCubitState> {
     authBloc.add(AuthLoginEvent(login: login, password: password));
   }
 
-  // void guestAuth() {
-  //   authBloc.add(const GuestAuthLoginEvent());
-  // }
-
-  Future<void> guestAuth() async {
-    await authApiClient.guestAuth();
+  void guestAuth() {
+    authBloc.add(const GuestAuthLoginEvent());
   }
 
   // not used
@@ -58,7 +52,7 @@ class AuthViewCubit extends Cubit<AuthViewCubitState> {
     } else if (state is AuthCheckStatusInProgressState) {
       emit(AuthViewCubitAuthProgressState());
       // TODO may be delete it
-    } else if (state is AuthGuestProgressState) {
+    } else if (state is AuthGuestState) {
       emit(AuthGuestProgressState());
     }
   }
