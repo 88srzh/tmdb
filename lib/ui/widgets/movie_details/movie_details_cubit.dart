@@ -27,14 +27,15 @@ class MovieDetailsCubit extends Cubit<MovieDetailsCubitState> {
   final data = MovieDetailsData();
   final movieAndTvApiClient = MovieAndTvApiClient();
   final int movieId;
-  final _movieService = MovieService();
+  final MovieService _movieService;
 
   // TODO may be delete isLoading, because it's unnecessary
   final bool isLoading = true;
 
-  MovieDetailsCubit(this.movieId)
+  MovieDetailsCubit(this.movieId, {MovieService? movieService})
       // TODO should fix
-      : super(MovieDetailsCubitState(
+      : _movieService = movieService ?? MovieService(),
+        super(MovieDetailsCubitState(
           id: 0,
           posterPath: '',
           backdropPath: '',
@@ -321,25 +322,31 @@ class MovieDetailsCubit extends Cubit<MovieDetailsCubitState> {
     return crewChunks;
   }
 
-  void toggleFavoriteMovie(BuildContext context) {
-    data.favoriteData = data.favoriteData.copyWith(isFavorite: !data.favoriteData.isFavorite);
+  Future<void> toggleFavoriteMovie(BuildContext context) async {
+    final isFavorite = !data.favoriteData.isFavorite;
     try {
-      _movieService.updateFavoriteMovie(movieId: movieId, isFavorite: data.favoriteData.isFavorite);
-      var newState = state.copyWith(isFavorite: data.favoriteData.isFavorite);
-      emit(newState);
+      await _movieService.updateFavoriteMovie(movieId: movieId, isFavorite: isFavorite);
+      if (isClosed) return;
+      data.favoriteData = data.favoriteData.copyWith(isFavorite: isFavorite);
+      emit(state.copyWith(isFavorite: isFavorite));
     } on ApiClientException catch (e) {
       _handleApiClientException(e);
+    } catch (e, stackTrace) {
+      debugPrint('Failed to update favorite for movie $movieId: $e\n$stackTrace');
     }
   }
 
-  void toggleWatchlistMovie(BuildContext context) {
-    data.watchlistData = data.watchlistData.copyWith(isWatchlist: !data.watchlistData.isWatchlist);
+  Future<void> toggleWatchlistMovie(BuildContext context) async {
+    final isWatchlist = !data.watchlistData.isWatchlist;
     try {
-      _movieService.updateWatchlistMovie(movieId: movieId, isWatchlist: data.watchlistData.isWatchlist);
-      var newState = state.copyWith(isWatchlist: data.watchlistData.isWatchlist);
-      emit(newState);
+      await _movieService.updateWatchlistMovie(movieId: movieId, isWatchlist: isWatchlist);
+      if (isClosed) return;
+      data.watchlistData = data.watchlistData.copyWith(isWatchlist: isWatchlist);
+      emit(state.copyWith(isWatchlist: isWatchlist));
     } on ApiClientException catch (e) {
       _handleApiClientException(e);
+    } catch (e, stackTrace) {
+      debugPrint('Failed to update watchlist for movie $movieId: $e\n$stackTrace');
     }
   }
 

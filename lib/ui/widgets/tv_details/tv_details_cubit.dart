@@ -30,10 +30,11 @@ class TvDetailsCubit extends Cubit<TvDetailsCubitState> {
   final data = TvDetailsData();
   final movieAndTvClient = MovieAndTvApiClient();
   final int tvId;
-  final _tvService = TvService();
+  final TvService _tvService;
 
-  TvDetailsCubit(this.tvId)
-      : super(TvDetailsCubitState(
+  TvDetailsCubit(this.tvId, {TvService? tvService})
+      : _tvService = tvService ?? TvService(),
+        super(TvDetailsCubitState(
           posterPath: '',
           backdropPath: '',
           createdBy: [],
@@ -336,25 +337,31 @@ class TvDetailsCubit extends Cubit<TvDetailsCubitState> {
     return creatorsChunks;
   }
 
-  void toggleFavoriteTv(BuildContext context) {
-    data.favoriteData = data.favoriteData.copyWith(isFavorite: !data.favoriteData.isFavorite);
+  Future<void> toggleFavoriteTv(BuildContext context) async {
+    final isFavorite = !data.favoriteData.isFavorite;
     try {
-      _tvService.updateFavoriteTvs(tvId: tvId, isFavorite: data.favoriteData.isFavorite);
-      var newState = state.copyWith(isFavorite: data.favoriteData.isFavorite);
-      emit(newState);
+      await _tvService.updateFavoriteTvs(tvId: tvId, isFavorite: isFavorite);
+      if (isClosed) return;
+      data.favoriteData = data.favoriteData.copyWith(isFavorite: isFavorite);
+      emit(state.copyWith(isFavorite: isFavorite));
     } on ApiClientException catch (e) {
       _handleApiClientException(e);
+    } catch (e, stackTrace) {
+      debugPrint('Failed to update favorite for TV $tvId: $e\n$stackTrace');
     }
   }
 
-  void toggleWatchlistTV(BuildContext context) {
-    data.watchlistData = data.watchlistData.copyWith(isWatchlist: !data.watchlistData.isWatchlist);
+  Future<void> toggleWatchlistTV(BuildContext context) async {
+    final isWatchlist = !data.watchlistData.isWatchlist;
     try {
-      _tvService.updateWatchlistTV(tvId: tvId, isWatchlist: data.watchlistData.isWatchlist);
-      var newState = state.copyWith(isWatchlist: data.watchlistData.isWatchlist);
-      emit(newState);
+      await _tvService.updateWatchlistTV(tvId: tvId, isWatchlist: isWatchlist);
+      if (isClosed) return;
+      data.watchlistData = data.watchlistData.copyWith(isWatchlist: isWatchlist);
+      emit(state.copyWith(isWatchlist: isWatchlist));
     } on ApiClientException catch (e) {
       _handleApiClientException(e);
+    } catch (e, stackTrace) {
+      debugPrint('Failed to update watchlist for TV $tvId: $e\n$stackTrace');
     }
   }
 

@@ -6,9 +6,17 @@ import 'package:comics_db_app/domain/data_providers/session_data_provider.dart';
 import 'package:comics_db_app/domain/local_entity/movie_details_local.dart';
 
 class MovieService {
-  final _movieAndTvApiClient = MovieAndTvApiClient();
-  final _sessionDataProvider = SessionDataProvider();
-  final _accountApiClient = AccountApiClient();
+  final MovieAndTvApiClient _movieAndTvApiClient;
+  final SessionDataProvider _sessionDataProvider;
+  final AccountApiClient _accountApiClient;
+
+  MovieService({
+    MovieAndTvApiClient? movieAndTvApiClient,
+    SessionDataProvider? sessionDataProvider,
+    AccountApiClient? accountApiClient,
+  })  : _movieAndTvApiClient = movieAndTvApiClient ?? MovieAndTvApiClient(),
+        _sessionDataProvider = sessionDataProvider ?? SessionDataProvider(),
+        _accountApiClient = accountApiClient ?? AccountApiClient();
 
   Future<MovieDetailsLocal> loadMovieDetails({required int movieId, required String locale}) async {
     final movieDetails = await _movieAndTvApiClient.movieDetails(movieId, locale);
@@ -32,7 +40,9 @@ class MovieService {
     final sessionId = await _sessionDataProvider.getSessionId();
     final accountId = await _sessionDataProvider.getAccountId();
 
-    if (sessionId == null || accountId == null) return;
+    if (sessionId == null || accountId == null) {
+      throw ApiClientException(ApiClientExceptionType.sessionExpired);
+    }
     await _accountApiClient.markAsFavorite(
       accountId: accountId,
       sessionId: sessionId,
@@ -46,7 +56,9 @@ class MovieService {
     final sessionId = await _sessionDataProvider.getSessionId();
     final accountId = await _sessionDataProvider.getAccountId();
 
-    if (sessionId == null || accountId == null) return;
+    if (sessionId == null || accountId == null) {
+      throw ApiClientException(ApiClientExceptionType.sessionExpired);
+    }
     await _accountApiClient.markAsWatchlist(
       accountId: accountId,
       sessionId: sessionId,
