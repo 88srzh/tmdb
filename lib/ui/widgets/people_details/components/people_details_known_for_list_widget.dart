@@ -35,7 +35,6 @@ class _PeopleDetailsKnownForListWidgetState extends State<PeopleDetailsKnownForL
   Widget build(BuildContext context) {
     final cubit = context.watch<PeopleDetailsCubit>();
     var characterData = cubit.data.charactersData;
-    if (characterData.isEmpty) return const SizedBox.shrink();
     return Scaffold(
       appBar: CustomAppBar(
         onTapRu: () => context.read<LocaleCubit>().setLocale(const Locale('ru')),

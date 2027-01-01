@@ -22,8 +22,8 @@ class MovieDetailsCastWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.watch<MovieDetailsCubit>();
     var index = cubit.state.id;
-    // var actorsData = context.watch<MovieDetailsCubit>().data.actorsData;
-    // if (actorsData.isEmpty) return const SizedBox.shrink();
+    final actorsData = cubit.data.actorsData;
+    if (actorsData.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 20.0, bottom: 10.0),
       child: Column(

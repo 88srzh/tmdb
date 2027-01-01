@@ -29,21 +29,13 @@ class MovieDetailsWidget extends StatefulWidget {
 }
 
 class _MovieDetailsWidgetState extends State<MovieDetailsWidget> {
-  late Future<String> lazyValue;
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    Future<String> loadingDelay() {
-      Duration duration = const Duration(seconds: 2);
-
-      return Future.delayed(duration, () => 'It took ${duration.inSeconds}');
-    }
-
-    lazyValue = loadingDelay();
-
     final locale = Localizations.localeOf(context);
-    context.read<MovieDetailsCubit>().setupMovieDetailsLocale(context, locale.languageCode);
+    context
+        .read<MovieDetailsCubit>()
+        .setupMovieDetailsLocale(context, locale.languageCode);
   }
 
   @override
@@ -52,49 +44,46 @@ class _MovieDetailsWidgetState extends State<MovieDetailsWidget> {
     final favorite = cubit.state.isFavorite;
     final watchlist = cubit.state.isWatchlist;
 
-    return FutureBuilder(
-      future: lazyValue,
-      builder: (context, snapshot) {
-        if (snapshot.hasData) {
-          return Scaffold(
-            appBar: CustomAppBar(
-              onTapRu: () => context.read<LocaleCubit>().setLocale(const Locale('ru')),
-              onTapEn: () => context.read<LocaleCubit>().setLocale(const Locale('en')),
-            ),
-            // appBar: const CustomDetailsAppBar(title: ''),
-            floatingActionButton: Wrap(
-              direction: Axis.horizontal,
-              children: [
-                fabWatchlist(() => cubit.toggleWatchlistMovie(context), watchlist),
-                const SizedBox(width: 10.0),
-                fabFavorite(() => cubit.toggleFavoriteMovie(context), favorite),
-              ],
-            ),
-            body: ListView(
-              children: [
-                Column(
-                  children: [
-                    const MovieTopPosterWidget(),
-                    const PeoplesWidget(),
-                    MovieDetailsDescriptionWidget(description: S.of(context).description),
-                    MovieDetailsCastWidget(topBilledCast: S.of(context).topBilledCast),
-                    // MovieDetailsAllVideosWidget(),
-                    MovieDetailsReviewsWidget(reviews: S.of(context).reviews),
-                    MovieDetailsRecommendations(recommendations: S.of(context).recommendations),
-                    const MovieDetailsSocialsWidget(),
-                    MovieDetailsOtherInformationWidget(statusText: S.of(context).status),
-                    MovieDetailsKeywordsWidget(keywords: S.of(context).keywords),
-                    // const MovieDetailsSimilarWidget(),
-                    // const MovieSimilarWidget(),
-                  ],
-                ),
-              ],
-            ),
-          );
-        } else {
-          return const Center(child: CircularProgressIndicator());
-        }
-      },
+    return Scaffold(
+      appBar: CustomAppBar(
+        onTapRu: () =>
+            context.read<LocaleCubit>().setLocale(const Locale('ru')),
+        onTapEn: () =>
+            context.read<LocaleCubit>().setLocale(const Locale('en')),
+      ),
+      // appBar: const CustomDetailsAppBar(title: ''),
+      floatingActionButton: Wrap(
+        direction: Axis.horizontal,
+        children: [
+          fabWatchlist(() => cubit.toggleWatchlistMovie(context), watchlist),
+          const SizedBox(width: 10.0),
+          fabFavorite(() => cubit.toggleFavoriteMovie(context), favorite),
+        ],
+      ),
+      body: ListView(
+        children: [
+          Column(
+            children: [
+              const MovieTopPosterWidget(),
+              const PeoplesWidget(),
+              MovieDetailsDescriptionWidget(
+                  description: S.of(context).description),
+              MovieDetailsCastWidget(
+                  topBilledCast: S.of(context).topBilledCast),
+              // MovieDetailsAllVideosWidget(),
+              MovieDetailsReviewsWidget(reviews: S.of(context).reviews),
+              MovieDetailsRecommendations(
+                  recommendations: S.of(context).recommendations),
+              const MovieDetailsSocialsWidget(),
+              MovieDetailsOtherInformationWidget(
+                  statusText: S.of(context).status),
+              MovieDetailsKeywordsWidget(keywords: S.of(context).keywords),
+              // const MovieDetailsSimilarWidget(),
+              // const MovieSimilarWidget(),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

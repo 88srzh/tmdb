@@ -31,7 +31,6 @@ class _MovieDetailsFullCastAndCrewWidgetState extends State<MovieDetailsFullCast
   Widget build(BuildContext context) {
     final cubit = context.watch<MovieDetailsCubit>();
     var actorsData = cubit.data.actorsData;
-    if (actorsData.isEmpty) return const SizedBox.shrink();
     return Scaffold(
       appBar: CustomAppBar(
         onTapRu: () => context.read<LocaleCubit>().setLocale(const Locale('ru')),

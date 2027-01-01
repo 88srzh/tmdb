@@ -21,52 +21,37 @@ class PeopleDetailsWidget extends StatefulWidget {
 }
 
 class _PeopleDetailsWidgetState extends State<PeopleDetailsWidget> {
-  late Future<String> lazyValue;
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    Future<String> loadingDelay() {
-      Duration duration = const Duration(seconds: 2);
-
-      return Future.delayed(duration, () => 'It took ${duration.inSeconds}');
-    }
-
-    lazyValue = loadingDelay();
-
     final locale = Localizations.localeOf(context);
-    context.read<PeopleDetailsCubit>().setupPeopleDetailsLocale(context, locale.languageCode);
+    context
+        .read<PeopleDetailsCubit>()
+        .setupPeopleDetailsLocale(context, locale.languageCode);
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: lazyValue,
-      builder: (context, snapshot) {
-        if (snapshot.hasData) {
-          return Scaffold(
-            appBar: CustomAppBar(
-              onTapRu: () => context.read<LocaleCubit>().setLocale(const Locale('ru')),
-              onTapEn: () => context.read<LocaleCubit>().setLocale(const Locale('en')),
-            ),
-            body: ListView(
-              children: [
-                Column(
-                  children: [
-                    const PeopleTopPosterWidget(),
-                    DescriptionWidget(biographyTitle: S.of(context).biography),
-                    PeopleDetailsCastWidget(knownFor: S.of(context).knownFor),
-                    // KnowForWidget(),
-                    // const DescriptionWidget(),
-                  ],
-                ),
-              ],
-            ),
-          );
-        } else {
-          return const Center(child: CircularProgressIndicator());
-        }
-      },
+    return Scaffold(
+      appBar: CustomAppBar(
+        onTapRu: () =>
+            context.read<LocaleCubit>().setLocale(const Locale('ru')),
+        onTapEn: () =>
+            context.read<LocaleCubit>().setLocale(const Locale('en')),
+      ),
+      body: ListView(
+        children: [
+          Column(
+            children: [
+              const PeopleTopPosterWidget(),
+              DescriptionWidget(biographyTitle: S.of(context).biography),
+              PeopleDetailsCastWidget(knownFor: S.of(context).knownFor),
+              // KnowForWidget(),
+              // const DescriptionWidget(),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

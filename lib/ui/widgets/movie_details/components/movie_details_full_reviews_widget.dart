@@ -15,36 +15,34 @@ class MovieDetailsFullReviewsListWidget extends StatefulWidget {
   const MovieDetailsFullReviewsListWidget({super.key});
 
   @override
-  State<MovieDetailsFullReviewsListWidget> createState() => _MovieDetailsFullReviewsListWidgetState();
+  State<MovieDetailsFullReviewsListWidget> createState() =>
+      _MovieDetailsFullReviewsListWidgetState();
 }
 
-class _MovieDetailsFullReviewsListWidgetState extends State<MovieDetailsFullReviewsListWidget> {
-  late Future<String> lazyValue;
-
+class _MovieDetailsFullReviewsListWidgetState
+    extends State<MovieDetailsFullReviewsListWidget> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    Future<String> loadingDelay() {
-      Duration duration = const Duration(seconds: 1);
-
-      return Future.delayed(duration, () => 'It took ${duration.inSeconds}');
-    }
-
-    lazyValue = loadingDelay();
     final locale = Localizations.localeOf(context);
-    context.read<MovieDetailsCubit>().setupMovieDetailsLocale(context, locale.languageCode);
+    context
+        .read<MovieDetailsCubit>()
+        .setupMovieDetailsLocale(context, locale.languageCode);
   }
 
   @override
   Widget build(BuildContext context) {
     var reviewsData = context.watch<MovieDetailsCubit>().data.reviewsData;
-    if (reviewsData.isEmpty) return const SizedBox.shrink();
     return Scaffold(
       appBar: CustomAppBar(
-        onTapRu: () => context.read<LocaleCubit>().setLocale(const Locale('ru')),
-        onTapEn: () => context.read<LocaleCubit>().setLocale(const Locale('en')),
+        onTapRu: () =>
+            context.read<LocaleCubit>().setLocale(const Locale('ru')),
+        onTapEn: () =>
+            context.read<LocaleCubit>().setLocale(const Locale('en')),
       ),
-      body: _MovieDetailsFullReviewsColumnWidget(reviewsData: reviewsData),
+      body: reviewsData.isEmpty
+          ? const SizedBox.shrink()
+          : _MovieDetailsFullReviewsColumnWidget(reviewsData: reviewsData),
     );
   }
 }
@@ -67,8 +65,13 @@ class _MovieDetailsFullReviewsColumnWidget extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 15.0),
           child: Container(
             decoration: BoxDecoration(
-              color: context.read<ThemeBloc>().isDarkTheme ? DarkThemeColors.kPrimaryColor : Colors.white,
-              border: Border.all(color: context.read<ThemeBloc>().isDarkTheme ? Colors.white.withOpacity(0.2) : Colors.black.withOpacity(0.2)),
+              color: context.read<ThemeBloc>().isDarkTheme
+                  ? DarkThemeColors.kPrimaryColor
+                  : Colors.white,
+              border: Border.all(
+                  color: context.read<ThemeBloc>().isDarkTheme
+                      ? Colors.white.withOpacity(0.2)
+                      : Colors.black.withOpacity(0.2)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.purple.withOpacity(0.1),
@@ -101,8 +104,12 @@ class _MovieDetailsFullReviewsItemWidget extends StatelessWidget {
     final String author = reviewsDataIndex.author;
     final String content = reviewsDataIndex.content;
     final String createdAt = reviewsDataIndex.createdAt;
-    Color textColor = context.read<ThemeBloc>().isDarkTheme ? Colors.white : DarkThemeColors.kPrimaryColor;
-    Color reverseTextColor = context.read<ThemeBloc>().isDarkTheme ? DarkThemeColors.kPrimaryColor : Colors.white;
+    Color textColor = context.read<ThemeBloc>().isDarkTheme
+        ? Colors.white
+        : DarkThemeColors.kPrimaryColor;
+    Color reverseTextColor = context.read<ThemeBloc>().isDarkTheme
+        ? DarkThemeColors.kPrimaryColor
+        : Colors.white;
     return Column(
       children: [
         Row(
@@ -141,15 +148,19 @@ class _MovieDetailsFullReviewsItemWidget extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: textColor,
                         border: Border.all(
-                          color: context.read<ThemeBloc>().isDarkTheme ? Colors.white.withOpacity(0.2) : Colors.black.withOpacity(0.2),
+                          color: context.read<ThemeBloc>().isDarkTheme
+                              ? Colors.white.withOpacity(0.2)
+                              : Colors.black.withOpacity(0.2),
                         ),
-                        borderRadius: const BorderRadius.all(Radius.circular(10.0)),
+                        borderRadius:
+                            const BorderRadius.all(Radius.circular(10.0)),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 5.0),
                         child: Row(
                           children: [
-                            Icon(MdiIcons.star, size: 14, color: reverseTextColor),
+                            Icon(MdiIcons.star,
+                                size: 14, color: reverseTextColor),
                             Text(
                               '6.0',
                               style: TextStyle(
@@ -165,7 +176,8 @@ class _MovieDetailsFullReviewsItemWidget extends StatelessWidget {
                       padding: const EdgeInsets.only(right: 8.0),
                       child: SizedBox(
                         width: MediaQuery.of(context).size.width * 0.6,
-                        child: Text('$writtenBy $author $on $createdAt', style: Theme.of(context).textTheme.headlineMedium),
+                        child: Text('$writtenBy $author $on $createdAt',
+                            style: Theme.of(context).textTheme.headlineMedium),
                       ),
                     )
                   ],
@@ -183,7 +195,10 @@ class _MovieDetailsFullReviewsItemWidget extends StatelessWidget {
                   padding: const EdgeInsets.all(8.0),
                   child: SizedBox(
                     width: MediaQuery.of(context).size.width * 0.95,
-                    child: CustomDescriptionExpandableText(description: content, maxLines: 6, expandedText: S.of(context).readTheRest),
+                    child: CustomDescriptionExpandableText(
+                        description: content,
+                        maxLines: 6,
+                        expandedText: S.of(context).readTheRest),
                   ),
                 ),
               ],

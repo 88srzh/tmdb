@@ -29,21 +29,13 @@ class TvDetailsWidget extends StatefulWidget {
 }
 
 class _TvDetailsWidgetState extends State<TvDetailsWidget> {
-  late Future<String> lazyValue;
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    Future<String> loadingDelay() {
-      Duration duration = const Duration(seconds: 1);
-
-      return Future.delayed(duration, () => 'It took ${duration.inSeconds}');
-    }
-
-    lazyValue = loadingDelay();
-
     final locale = Localizations.localeOf(context);
-    context.read<TvDetailsCubit>().setupTvDetailsLocale(context, locale.languageCode);
+    context
+        .read<TvDetailsCubit>()
+        .setupTvDetailsLocale(context, locale.languageCode);
   }
 
   @override
@@ -52,45 +44,40 @@ class _TvDetailsWidgetState extends State<TvDetailsWidget> {
     final favorite = cubit.state.isFavorite;
     final watchlist = cubit.state.isWatchlist;
 
-    return FutureBuilder(
-      future: lazyValue,
-      builder: (context, snapshot) {
-        if (snapshot.hasData) {
-          return Scaffold(
-            appBar: CustomAppBar(
-              onTapRu: () => context.read<LocaleCubit>().setLocale(const Locale('ru')),
-              onTapEn: () => context.read<LocaleCubit>().setLocale(const Locale('en')),
-            ),
-            floatingActionButton: Wrap(
-              direction: Axis.horizontal,
-              children: [
-                fabWatchlist(() => cubit.toggleWatchlistTV(context), watchlist),
-                const SizedBox(width: 10.0),
-                fabFavorite(() => cubit.toggleFavoriteTv(context), favorite),
-              ],
-            ),
-            body: ListView(
-              children: [
-                Column(
-                  children: [
-                    const TvDetailsTopPosterWidget(),
-                    const TvDetailsTitleGenresRatingVoteAverageWidget(),
-                    TvDetailsDirectorWidget(creator: S.of(context).creator),
-                    TvDetailsDescriptionWidget(overviewTitle: S.of(context).overview),
-                    TvDetailsCastWidget(seriesCast: S.of(context).seriesCast),
-                    TvDetailsSeasonsWidget(currentSeason: S.of(context).currentSeason),
-                    TvDetailsRecommendationsWidget(recommendations: S.of(context).recommendations),
-                    TvDetailsOtherInformationWidget(statusText: S.of(context).status),
-                    TvDetailsKeywordsWidget(keywords: S.of(context).keywords),
-                  ],
-                ),
-              ],
-            ),
-          );
-        } else {
-          return const Center(child: CircularProgressIndicator());
-        }
-      },
+    return Scaffold(
+      appBar: CustomAppBar(
+        onTapRu: () =>
+            context.read<LocaleCubit>().setLocale(const Locale('ru')),
+        onTapEn: () =>
+            context.read<LocaleCubit>().setLocale(const Locale('en')),
+      ),
+      floatingActionButton: Wrap(
+        direction: Axis.horizontal,
+        children: [
+          fabWatchlist(() => cubit.toggleWatchlistTV(context), watchlist),
+          const SizedBox(width: 10.0),
+          fabFavorite(() => cubit.toggleFavoriteTv(context), favorite),
+        ],
+      ),
+      body: ListView(
+        children: [
+          Column(
+            children: [
+              const TvDetailsTopPosterWidget(),
+              const TvDetailsTitleGenresRatingVoteAverageWidget(),
+              TvDetailsDirectorWidget(creator: S.of(context).creator),
+              TvDetailsDescriptionWidget(overviewTitle: S.of(context).overview),
+              TvDetailsCastWidget(seriesCast: S.of(context).seriesCast),
+              TvDetailsSeasonsWidget(
+                  currentSeason: S.of(context).currentSeason),
+              TvDetailsRecommendationsWidget(
+                  recommendations: S.of(context).recommendations),
+              TvDetailsOtherInformationWidget(statusText: S.of(context).status),
+              TvDetailsKeywordsWidget(keywords: S.of(context).keywords),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
