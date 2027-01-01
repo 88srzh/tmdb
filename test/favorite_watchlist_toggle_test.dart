@@ -6,9 +6,13 @@ import 'package:comics_db_app/domain/services/tv_service.dart';
 import 'package:comics_db_app/ui/widgets/movie_details/movie_details_cubit.dart';
 import 'package:comics_db_app/ui/widgets/tv_details/tv_details_cubit.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _FakeBuildContext extends Fake implements BuildContext {}
+class _FakeBuildContext extends Fake implements BuildContext {
+  @override
+  bool get mounted => false;
+}
 
 class _FakeSessionDataProvider extends SessionDataProvider {
   final String? sessionId;
@@ -93,6 +97,7 @@ class _FakeTvService extends TvService {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
   final context = _FakeBuildContext();
 

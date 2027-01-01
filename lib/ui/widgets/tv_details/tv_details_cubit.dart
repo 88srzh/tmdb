@@ -11,6 +11,7 @@ import 'package:comics_db_app/domain/api_client/movie_and_tv_api_client.dart';
 import 'package:comics_db_app/domain/entity/tv_details.dart';
 import 'package:comics_db_app/domain/entity/tv_details_credits.dart';
 import 'package:comics_db_app/domain/entity/tv_details_videos.dart';
+import 'package:comics_db_app/domain/services/auth_service.dart';
 import 'package:comics_db_app/domain/services/tv_service.dart';
 import 'package:comics_db_app/ui/navigation/main_navigation.dart';
 import 'package:comics_db_app/ui/widgets/tv_details/components/tv_details_actor_data.dart';
@@ -31,9 +32,11 @@ class TvDetailsCubit extends Cubit<TvDetailsCubitState> {
   final movieAndTvClient = MovieAndTvApiClient();
   final int tvId;
   final TvService _tvService;
+  final AuthService _authService;
 
-  TvDetailsCubit(this.tvId, {TvService? tvService})
+  TvDetailsCubit(this.tvId, {TvService? tvService, AuthService? authService})
       : _tvService = tvService ?? TvService(),
+        _authService = authService ?? AuthService(),
         super(TvDetailsCubitState(
           posterPath: '',
           backdropPath: '',
@@ -148,18 +151,20 @@ class TvDetailsCubit extends Cubit<TvDetailsCubitState> {
       final details = await _tvService.loadTvDetails(tvId: tvId, locale: state.localeTag);
       updateData(details.details, details.isFavorite, details.isWatchlist);
     } on ApiClientException catch (e) {
-      _handleApiClientException(e);
+      await _handleApiClientException(context, e);
     } catch (e, stackTrace) {
       // Parsing errors used to be lost silently, leaving the screen empty.
       debugPrint('Failed to load TV show $tvId: $e\n$stackTrace');
     }
   }
 
-  void _handleApiClientException(ApiClientException exception) {
+  Future<void> _handleApiClientException(BuildContext context, ApiClientException exception) async {
     switch (exception.type) {
       case ApiClientExceptionType.sessionExpired:
-        // _authService.logout();
-        // MainNavigation.resetNavigation(context);
+        await _authService.logout();
+        if (context.mounted) {
+          MainNavigation.resetNavigation(context);
+        }
         break;
       case ApiClientExceptionType.other:
         // print('exception other');
@@ -345,7 +350,7 @@ class TvDetailsCubit extends Cubit<TvDetailsCubitState> {
       data.favoriteData = data.favoriteData.copyWith(isFavorite: isFavorite);
       emit(state.copyWith(isFavorite: isFavorite));
     } on ApiClientException catch (e) {
-      _handleApiClientException(e);
+      await _handleApiClientException(context, e);
     } catch (e, stackTrace) {
       debugPrint('Failed to update favorite for TV $tvId: $e\n$stackTrace');
     }
@@ -359,7 +364,7 @@ class TvDetailsCubit extends Cubit<TvDetailsCubitState> {
       data.watchlistData = data.watchlistData.copyWith(isWatchlist: isWatchlist);
       emit(state.copyWith(isWatchlist: isWatchlist));
     } on ApiClientException catch (e) {
-      _handleApiClientException(e);
+      await _handleApiClientException(context, e);
     } catch (e, stackTrace) {
       debugPrint('Failed to update watchlist for TV $tvId: $e\n$stackTrace');
     }

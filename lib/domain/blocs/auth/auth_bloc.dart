@@ -6,6 +6,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 // Project imports:
 import 'package:comics_db_app/domain/api_client/account_api_client.dart';
+import 'package:comics_db_app/domain/api_client/api_client_exception.dart';
 import 'package:comics_db_app/domain/api_client/auth_api_client.dart';
 import 'package:comics_db_app/domain/data_providers/session_data_provider.dart';
 
@@ -45,10 +46,30 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthInProgressState());
     final sessionId = await _sessionDataProvider.getSessionId();
     final guestSessionId = await _sessionDataProvider.getGuestSessionId();
+    if (sessionId != null && !await _isSessionValid(sessionId)) {
+      await _sessionDataProvider.deleteSessionId();
+      await _sessionDataProvider.deleteAccountId();
+      emit(guestSessionId != null
+          ? AuthAuthorizedState()
+          : AuthUnauthorizedState());
+      return;
+    }
     final isAuthorized = sessionId != null || guestSessionId != null;
     final newState =
         isAuthorized ? AuthAuthorizedState() : AuthUnauthorizedState();
     emit(newState);
+  }
+
+  Future<bool> _isSessionValid(String sessionId) async {
+    try {
+      await _accountApiClient.getAccountInfo(sessionId);
+      return true;
+    } on ApiClientException catch (e) {
+      return e.type != ApiClientExceptionType.sessionExpired &&
+          e.type != ApiClientExceptionType.auth;
+    } catch (_) {
+      return true;
+    }
   }
 
   Future<void> onAuthLoginEvent(
