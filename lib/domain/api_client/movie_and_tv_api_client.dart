@@ -624,29 +624,17 @@ class MovieAndTvApiClient {
     return tvResult;
   }
 
-  Future<TVResponse> discoverAiringTodayTV(
-    int page,
-    String locale,
-    String apiKey,
-    bool includeAdult,
-    String sortBy,
-    String dateTimeMaximum,
-    String dateTimeMinimum,
-  ) async {
+  Future<TVResponse> discoverAiringTodayTV(int page, String locale, String apiKey) async {
     TVResponse parser(dynamic json) {
       final jsonMap = json as Map<String, dynamic>;
       final response = TVResponse.fromJson(jsonMap);
       return response;
     }
 
-    final tvResult = _networkClient.get('/discover/tv', parser, <String, dynamic>{
+    final tvResult = _networkClient.get('/tv/airing_today', parser, <String, dynamic>{
       'api_key': Configuration.apiKey,
       'page': page.toString(),
       'language': locale,
-      'include_adult': includeAdult.toString(),
-      'sort_by': sortBy,
-      'air_date.lte': dateTimeMaximum,
-      'air_date.gte': dateTimeMinimum,
     });
     return tvResult;
   }

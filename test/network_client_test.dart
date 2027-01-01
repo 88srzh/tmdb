@@ -145,6 +145,40 @@ void main() {
     });
   });
 
+  group('MovieAndTvApiClient airing today TV', () {
+    test('requests /tv/airing_today without air_date range parameters', () async {
+      final fakeNetwork = _FakeNetworkClient(<String, dynamic>{
+        'page': 2,
+        'total_results': 1,
+        'total_pages': 1,
+        'results': <dynamic>[
+          <String, dynamic>{
+            'id': 42,
+            'name': 'Today Show',
+            'original_name': 'Today Show',
+            'original_language': 'en',
+            'overview': '',
+            'popularity': 1.0,
+            'vote_count': 1,
+            'vote_average': 7.0,
+            'genre_ids': <dynamic>[],
+            'origin_country': <dynamic>['US'],
+          },
+        ],
+      });
+      final api = MovieAndTvApiClient(networkClient: fakeNetwork);
+
+      final response = await api.discoverAiringTodayTV(2, 'en-US', 'key');
+
+      expect(fakeNetwork.lastPath, '/tv/airing_today');
+      expect(fakeNetwork.lastParameters, containsPair('page', '2'));
+      expect(fakeNetwork.lastParameters, containsPair('language', 'en-US'));
+      expect(fakeNetwork.lastParameters!.keys, isNot(contains('air_date.gte')));
+      expect(fakeNetwork.lastParameters!.keys, isNot(contains('air_date.lte')));
+      expect(response.tvs.single.id, 42);
+    });
+  });
+
   group('MovieAndTvApiClient TV account states', () {
     test('isWatchlistTv reads watchlist flag and isFavoriteTv reads favorite flag from account_states', () async {
       final fakeNetwork = _FakeNetworkClient(<String, dynamic>{'favorite': false, 'watchlist': true});

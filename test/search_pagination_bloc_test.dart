@@ -163,8 +163,7 @@ class FakeApiClient extends MovieAndTvApiClient {
       _tvResponse(page, search: false);
 
   @override
-  Future<TVResponse> discoverAiringTodayTV(int page, String locale, String apiKey, bool includeAdult, String sortBy,
-          String dateTimeMaximum, String dateTimeMinimum) async =>
+  Future<TVResponse> discoverAiringTodayTV(int page, String locale, String apiKey) async =>
       _tvResponse(page, search: false);
 
   @override
