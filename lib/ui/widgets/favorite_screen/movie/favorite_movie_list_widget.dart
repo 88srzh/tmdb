@@ -74,10 +74,13 @@ class _FavoriteMovieListWidgetState extends State<FavoriteMovieListWidget> {
     );
   }
 
-  void onMovieTap(BuildContext context, int index) {
+  Future<void> onMovieTap(BuildContext context, int index) async {
     final cubit = context.read<FavoriteMovieListCubit>();
     final movieId = cubit.state.movies[index].id;
-    Navigator.of(context).pushNamed(MainNavigationRouteNames.movieDetails, arguments: movieId);
+    final localeTag = Localizations.localeOf(context).languageCode;
+    await Navigator.of(context).pushNamed(MainNavigationRouteNames.movieDetails, arguments: movieId);
+    if (!context.mounted) return;
+    cubit.updateFavoriteMovies(localeTag);
   }
 }
 

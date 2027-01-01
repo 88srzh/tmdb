@@ -72,10 +72,13 @@ class _FavoriteTvListWidgetState extends State<FavoriteTvListWidget> {
     );
   }
 
-  void onTvTap(BuildContext context, int index) {
+  Future<void> onTvTap(BuildContext context, int index) async {
     final cubit = context.read<FavoriteTvListCubit>();
     final tvId = cubit.state.tvs[index].id;
-    Navigator.of(context).pushNamed(MainNavigationRouteNames.tvDetails, arguments: tvId);
+    final localeTag = Localizations.localeOf(context).languageCode;
+    await Navigator.of(context).pushNamed(MainNavigationRouteNames.tvDetails, arguments: tvId);
+    if (!context.mounted) return;
+    cubit.updateFavoriteTvs(localeTag);
   }
 }
 

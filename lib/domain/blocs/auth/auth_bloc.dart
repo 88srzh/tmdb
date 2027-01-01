@@ -77,6 +77,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       await _sessionDataProvider.deleteSessionId();
       await _sessionDataProvider.deleteAccountId();
+      emit(AuthUnauthorizedState());
     } catch (e) {
       emit(AuthFailureState(e));
     }

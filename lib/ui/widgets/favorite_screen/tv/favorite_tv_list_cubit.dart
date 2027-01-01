@@ -40,12 +40,15 @@ class FavoriteTvListCubit extends Cubit<TvListCubitState> {
   }
 
   void setupFavoriteTvLocale(String localeTag) {
-    if (state.localeTag == localeTag) return;
-    final newState = state.copyWith(localeTag: localeTag);
-    emit(newState);
     _dateFormat = DateFormat.yMMMd(localeTag);
+    emit(state.copyWith(tvs: const [], localeTag: localeTag, totalResults: 0));
     favoriteTvListBloc.add(const TvListEventLoadReset());
     favoriteTvListBloc.add(TvListEventLoadNextPage(locale: localeTag));
+  }
+
+  void reset() {
+    emit(const TvListCubitState(tvs: [], localeTag: '', totalResults: 0));
+    favoriteTvListBloc.add(const TvListEventLoadReset());
   }
 
   void updateFavoriteTvs(String localeTag) {

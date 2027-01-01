@@ -18,11 +18,17 @@ import 'package:comics_db_app/ui/widgets/account/components/account_details_data
 class AccountDetailsCubit extends Cubit<AccountDetailsCubitState> {
   final AccountBloc accountBloc;
   final accountDetailsData = AccountDetailsData();
-  final movieAndTvApiClient = MovieAndTvApiClient();
-  final _sessionDataProvider = SessionDataProvider();
+  final MovieAndTvApiClient movieAndTvApiClient;
+  final SessionDataProvider _sessionDataProvider;
+  int _loadGeneration = 0;
 
-  AccountDetailsCubit({required this.accountBloc})
-      : super(const AccountDetailsCubitState(id: 0, name: '', username: '', includeAdult: true, avatarPath: '', localeTag: '')) {
+  AccountDetailsCubit({
+    required this.accountBloc,
+    MovieAndTvApiClient? movieAndTvApiClient,
+    SessionDataProvider? sessionDataProvider,
+  })  : movieAndTvApiClient = movieAndTvApiClient ?? MovieAndTvApiClient(),
+        _sessionDataProvider = sessionDataProvider ?? SessionDataProvider(),
+        super(const AccountDetailsCubitState(id: 0, name: '', username: '', includeAdult: true, avatarPath: '', localeTag: '')) {
     emit(AccountDetailsCubitState(
       id: state.id,
       name: state.name,
@@ -34,17 +40,21 @@ class AccountDetailsCubit extends Cubit<AccountDetailsCubitState> {
   }
 
   Future<void> loadAccountDetails(BuildContext context) async {
+    await _loadAccountDetails();
+  }
+
+  Future<void> _loadAccountDetails() async {
+    final generation = ++_loadGeneration;
     final sessionId = await _sessionDataProvider.getSessionId();
     final details = await movieAndTvApiClient.accountDetails(sessionId ?? 'Guest session');
+    if (generation != _loadGeneration || isClosed) return;
     updateData(details);
   }
 
   Future<void> setupAccountDetails(BuildContext context, String localeTag) async {
-    if (state.localeTag == localeTag) return;
-    final newState = state.copyWith(localeTag: localeTag);
-    emit(newState);
+    emit(state.copyWith(localeTag: localeTag));
     updateData(null);
-    await loadAccountDetails(context);
+    await _loadAccountDetails();
   }
 
   void updateData(AccountDetails? details) {
@@ -66,12 +76,27 @@ class AccountDetailsCubit extends Cubit<AccountDetailsCubitState> {
 
   // TODO must delete because it's copy from authBloc
   Future<void> logout() async {
+    _loadGeneration++;
     await _sessionDataProvider.deleteSessionId();
     await _sessionDataProvider.deleteAccountId();
+    accountDetailsData
+      ..id = 0
+      ..name = ''
+      ..userName = ''
+      ..includeAdult = true
+      ..avatarPath = '';
+    if (!isClosed) {
+      emit(const AccountDetailsCubitState(id: 0, name: '', username: '', includeAdult: true, avatarPath: '', localeTag: ''));
+      accountBloc.add(AccountDetailsEventLoadReset());
+    }
   }
 
   void updateAccountWidget(String localeTag) {
     accountBloc.add(AccountDetailsEventLoadReset());
     accountBloc.add(AccountDetailsEventLoadDetails(locale: localeTag));
+    if (!isClosed) {
+      updateData(null);
+      _loadAccountDetails();
+    }
   }
 }

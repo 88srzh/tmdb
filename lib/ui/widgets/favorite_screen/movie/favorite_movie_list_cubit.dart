@@ -40,12 +40,15 @@ class FavoriteMovieListCubit extends Cubit<MovieListCubitState> {
   }
 
   void setupFavoriteMovieLocale(String localeTag) {
-    if (state.localeTag == localeTag) return;
-    final newState = state.copyWith(localeTag: localeTag);
-    emit(newState);
     _dateFormat = DateFormat.yMMMd(localeTag);
+    emit(state.copyWith(movies: const [], localeTag: localeTag, totalResults: 0));
     favoriteMovieListBloc.add(const MovieListEventLoadReset());
     favoriteMovieListBloc.add(MovieListEventLoadNextPage(locale: localeTag));
+  }
+
+  void reset() {
+    emit(MovieListCubitState(movies: const [], localeTag: '', totalResults: 0));
+    favoriteMovieListBloc.add(const MovieListEventLoadReset());
   }
 
   void updateFavoriteMovies(String localeTag) {
