@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _TestTvDetailsCubit extends TvDetailsCubit {
   _TestTvDetailsCubit(super.tvId);
@@ -54,6 +55,7 @@ void main() {
   late ThemeBloc themeBloc;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     themeBloc = ThemeBloc();
   });
 
