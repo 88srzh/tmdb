@@ -16,6 +16,19 @@ import 'package:comics_db_app/ui/components/custom_poster_top_left_text_widget.d
 import 'package:comics_db_app/ui/components/loading_indicator_widget.dart';
 import 'package:comics_db_app/ui/widgets/people_details/people_details_cubit.dart';
 
+String peopleGenderLabel(int gender) {
+  switch (gender) {
+    case 1:
+      return 'Female';
+    case 2:
+      return 'Male';
+    case 3:
+      return 'Non-binary';
+    default:
+      return 'Not specified';
+  }
+}
+
 class PeopleTopPosterWidget extends StatelessWidget {
   const PeopleTopPosterWidget({super.key});
 
@@ -31,8 +44,6 @@ class PeopleTopPosterWidget extends StatelessWidget {
     // TODO whether it is necessary
     // final alsoKnownAs = cubit.state.alsoKnownAs;
     final popularity = cubit.state.popularity;
-    const String female = 'Female';
-    const String male = 'Male';
 
     return Stack(
       children: [
@@ -99,7 +110,7 @@ class PeopleTopPosterWidget extends StatelessWidget {
                 Row(
                   children: [
                     CustomPosterTopLeftAlignText(
-                      text: gender == 1 ? female : male,
+                      text: peopleGenderLabel(gender),
                       maxLines: null,
                     )
                   ],
@@ -107,7 +118,7 @@ class PeopleTopPosterWidget extends StatelessWidget {
                 Row(
                   children: [
                     CustomPosterTopLeftAlignText(
-                      text: birthday ?? 'no birthday',
+                      text: (birthday != null && birthday.isNotEmpty) ? birthday : 'no birthday',
                       maxLines: null,
                     ),
                   ],
