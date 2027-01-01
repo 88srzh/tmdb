@@ -7,6 +7,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 // Project imports:
 import 'package:comics_db_app/core/dark_theme_colors.dart';
 import 'package:comics_db_app/domain/api_client/image_downloader.dart';
+import 'package:comics_db_app/domain/blocs/locale/locale_cubit.dart';
 import 'package:comics_db_app/domain/blocs/theme/theme_bloc.dart';
 import 'package:comics_db_app/resources/resources.dart';
 import 'package:comics_db_app/ui/components/custom_appbar_widget.dart';
@@ -14,7 +15,6 @@ import 'package:comics_db_app/ui/components/custom_cast_list_text_widget.dart';
 import 'package:comics_db_app/ui/components/loading_indicator_widget.dart';
 import 'package:comics_db_app/ui/widgets/people_widget/components/people_list_data.dart';
 import 'package:comics_db_app/ui/widgets/people_widget/popular_people_list_cubit.dart';
-import 'package:comics_db_app/generated/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PopularPeopleListWidget extends StatefulWidget {
@@ -38,12 +38,8 @@ class _PopularPeopleListWidgetState extends State<PopularPeopleListWidget> {
     var cubit = context.watch<PeopleListCubit>();
     return Scaffold(
       appBar: CustomAppBar(
-        onTapRu: () => setState(() {
-          S.load(const Locale('ru'));
-        }),
-        onTapEn: () => setState(() {
-          S.load(const Locale('en'));
-        }),
+        onTapRu: () => context.read<LocaleCubit>().setLocale(const Locale('ru')),
+        onTapEn: () => context.read<LocaleCubit>().setLocale(const Locale('en')),
       ),
       body: ColoredBox(
         color: context.read<ThemeBloc>().isDarkTheme ? DarkThemeColors.kPrimaryColor : Colors.white,
