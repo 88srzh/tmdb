@@ -5,9 +5,12 @@ import 'package:comics_db_app/domain/data_providers/session_data_provider.dart';
 
 class AuthService {
   // TODO: if token expired do logout and redirect to some screen that will say that token expired
-  final _sessionDataProvider = SessionDataProvider();
+  final SessionDataProvider _sessionDataProvider;
   final _authApiClient = AuthApiClient();
   final _accountApiClient = AccountApiClient();
+
+  AuthService({SessionDataProvider? sessionDataProvider})
+      : _sessionDataProvider = sessionDataProvider ?? SessionDataProvider();
 
   Future<bool> isAuth() async {
     final sessionId = await _sessionDataProvider.getSessionId();

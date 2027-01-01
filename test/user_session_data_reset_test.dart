@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:comics_db_app/domain/api_client/account_api_client.dart';
 import 'package:comics_db_app/domain/api_client/movie_and_tv_api_client.dart';
 import 'package:comics_db_app/domain/blocs/account/account_bloc.dart';
 import 'package:comics_db_app/domain/blocs/auth/auth_bloc.dart';
@@ -26,6 +27,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeBuildContext extends Fake implements BuildContext {}
+
+class _FakeAccountApiClient extends AccountApiClient {
+  @override
+  Future<int> getAccountInfo(String sessionId) async => 1;
+}
 
 class _FakeSessionDataProvider extends SessionDataProvider {
   String? sessionId;
@@ -159,7 +165,7 @@ void main() {
   group('AuthBloc logout', () {
     test('deletes session keys and emits AuthUnauthorizedState', () async {
       FlutterSecureStorage.setMockInitialValues({'session_id': 'session-a', 'account_id': '1'});
-      final bloc = AuthBloc(AuthCheckStatusInProgressState());
+      final bloc = AuthBloc(AuthCheckStatusInProgressState(), accountApiClient: _FakeAccountApiClient());
       await _waitFor(() => bloc.state is AuthAuthorizedState);
 
       bloc.add(const AuthEvent.logout());

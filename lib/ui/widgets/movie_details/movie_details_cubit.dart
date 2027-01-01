@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:comics_db_app/domain/api_client/api_client_exception.dart';
 import 'package:comics_db_app/domain/api_client/movie_and_tv_api_client.dart';
 import 'package:comics_db_app/domain/entity/movie_details.dart';
+import 'package:comics_db_app/domain/services/auth_service.dart';
 import 'package:comics_db_app/domain/services/movie_service.dart';
 import 'package:comics_db_app/ui/navigation/main_navigation.dart';
 import 'package:comics_db_app/ui/widgets/movie_details/components/actor_data.dart';
@@ -28,13 +29,15 @@ class MovieDetailsCubit extends Cubit<MovieDetailsCubitState> {
   final movieAndTvApiClient = MovieAndTvApiClient();
   final int movieId;
   final MovieService _movieService;
+  final AuthService _authService;
 
   // TODO may be delete isLoading, because it's unnecessary
   final bool isLoading = true;
 
-  MovieDetailsCubit(this.movieId, {MovieService? movieService})
+  MovieDetailsCubit(this.movieId, {MovieService? movieService, AuthService? authService})
       // TODO should fix
       : _movieService = movieService ?? MovieService(),
+        _authService = authService ?? AuthService(),
         super(MovieDetailsCubitState(
           id: 0,
           posterPath: '',
@@ -118,18 +121,20 @@ class MovieDetailsCubit extends Cubit<MovieDetailsCubitState> {
       final details = await _movieService.loadMovieDetails(movieId: movieId, locale: state.localeTag);
       updateData(details.details, details.isFavorite, details.isWatchlist);
     } on ApiClientException catch (e) {
-      _handleApiClientException(e);
+      await _handleApiClientException(context, e);
     } catch (e, stackTrace) {
       // Parsing errors used to be lost silently, leaving the screen empty.
       debugPrint('Failed to load movie $movieId: $e\n$stackTrace');
     }
   }
 
-  void _handleApiClientException(ApiClientException exception) {
+  Future<void> _handleApiClientException(BuildContext context, ApiClientException exception) async {
     switch (exception.type) {
       case ApiClientExceptionType.sessionExpired:
-        // _authService.logout();
-        // MainNavigation.resetNavigation();
+        await _authService.logout();
+        if (context.mounted) {
+          MainNavigation.resetNavigation(context);
+        }
         break;
       case ApiClientExceptionType.other:
         // print('exception other');
@@ -330,7 +335,7 @@ class MovieDetailsCubit extends Cubit<MovieDetailsCubitState> {
       data.favoriteData = data.favoriteData.copyWith(isFavorite: isFavorite);
       emit(state.copyWith(isFavorite: isFavorite));
     } on ApiClientException catch (e) {
-      _handleApiClientException(e);
+      await _handleApiClientException(context, e);
     } catch (e, stackTrace) {
       debugPrint('Failed to update favorite for movie $movieId: $e\n$stackTrace');
     }
@@ -344,7 +349,7 @@ class MovieDetailsCubit extends Cubit<MovieDetailsCubitState> {
       data.watchlistData = data.watchlistData.copyWith(isWatchlist: isWatchlist);
       emit(state.copyWith(isWatchlist: isWatchlist));
     } on ApiClientException catch (e) {
-      _handleApiClientException(e);
+      await _handleApiClientException(context, e);
     } catch (e, stackTrace) {
       debugPrint('Failed to update watchlist for movie $movieId: $e\n$stackTrace');
     }
