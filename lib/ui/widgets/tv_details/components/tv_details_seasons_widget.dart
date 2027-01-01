@@ -23,15 +23,15 @@ class TvDetailsSeasonsWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var cubit = context.watch<TvDetailsCubit>();
-    if (cubit.state.seasons.isEmpty) return const SizedBox.shrink();
-    final lastSeason = cubit.state.seasons.last;
-    final String? posterPath = lastSeason.posterPath;
-    final String lastSeasonName = lastSeason.name;
-    final double voteAverage = (lastSeason.voteAverage ?? 0) * 10;
-    final String? airDateByYear = cubit.state.airDateOfSeason;
-    final String? lastAirDate = cubit.state.lastAirDate;
-    final int episodeCount = lastSeason.episodeCount;
-    final int seasonNumber = lastSeason.seasonNumber;
+    final season = cubit.state.currentSeason;
+    if (season == null) return const SizedBox.shrink();
+    final String? posterPath = season.posterPath;
+    final String seasonName = season.name;
+    final double voteAverage = (season.voteAverage ?? 0) * 10;
+    final String airDateByYear = cubit.state.airDateOfSeason ?? '';
+    final String lastAirDate = cubit.state.lastAirDate ?? '';
+    final int episodeCount = season.episodeCount;
+    final int seasonNumber = season.seasonNumber;
     final String lastEpisodeToAirName = cubit.state.lastEpisodeToAirName;
     final String lastEpisodeToAirType = cubit.state.lastEpisodeToAirType;
     final String name = cubit.state.name;
@@ -62,7 +62,7 @@ class TvDetailsSeasonsWidget extends StatelessWidget {
                   child: Column(
                     children: [
                       Row(
-                        children: [Text(lastSeasonName, style: Theme.of(context).textTheme.displaySmall)],
+                        children: [Text(seasonName, style: Theme.of(context).textTheme.displaySmall)],
                       ),
                       const SizedBox(height: 5.0),
                       Row(
@@ -107,7 +107,7 @@ class TvDetailsSeasonsWidget extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 5.0),
-                      CustomCastListTextWidget(text: 'Сезон 1 сериала "$name", вышел $lastAirDate.', maxLines: 3),
+                      CustomCastListTextWidget(text: S.of(context).seasonOfShowAired(seasonNumber, name, lastAirDate), maxLines: 3),
                       const SizedBox(height: 5.0),
                       Row(
                         children: [
@@ -165,7 +165,7 @@ class TvDetailsSeasonsWidget extends StatelessWidget {
             child: InkWell(
               onTap: () => cubit.tapToSeeFullListOfSeasons(context, id),
               // onTap: () => Navigator.of(context).pushNamed(MainNavigationRouteNames.tvDetailsFullListOfSeasons),
-              child: Text('Смотреть все сезоны', style: Theme.of(context).textTheme.displayMedium),
+              child: Text(S.of(context).seeAllSeasons, style: Theme.of(context).textTheme.displayMedium),
             ),
           ),
         ],

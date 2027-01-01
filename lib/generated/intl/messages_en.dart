@@ -30,6 +30,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m3(total) => "Total: ${total}";
 
+  static String m4(seasonNumber, name, airDate) =>
+      "Season ${seasonNumber} of \"${name}\", released ${airDate}.";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
         "account": MessageLookupByLibrary.simpleMessage("Account"),
@@ -67,9 +70,11 @@ class MessageLookup extends MessageLookupByLibrary {
         "reviewBy": MessageLookupByLibrary.simpleMessage("A review by"),
         "reviews": MessageLookupByLibrary.simpleMessage("Reviews"),
         "season": MessageLookupByLibrary.simpleMessage("Season"),
+        "seasonOfShowAired": m4,
         "seasonOverview": MessageLookupByLibrary.simpleMessage(
             "We don\'t have an overview translated in English. Help us expand our database by adding one."),
         "seeAll": MessageLookupByLibrary.simpleMessage("See All"),
+        "seeAllSeasons": MessageLookupByLibrary.simpleMessage("See all seasons"),
         "seriesCast": MessageLookupByLibrary.simpleMessage("Series Cast"),
         "settings": MessageLookupByLibrary.simpleMessage("Settings"),
         "status": MessageLookupByLibrary.simpleMessage("Status"),

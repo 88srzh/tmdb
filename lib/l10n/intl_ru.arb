@@ -40,6 +40,21 @@
   "type": "Тип",
   "currentSeason": "Текущий сезон",
   "season": "Сезон",
+  "seasonOfShowAired": "Сезон {seasonNumber} сериала \"{name}\", вышел {airDate}.",
+  "@seasonOfShowAired": {
+    "placeholders": {
+      "seasonNumber": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "airDate": {
+        "type": "String"
+      }
+    }
+  },
+  "seeAllSeasons": "Смотреть все сезоны",
   "episodes": "эпизодов",
   "televisionNetwork": "Телесеть",
   "seasonOverview": "У нас нет обзора, переведенного на английский язык. Помогите нам расширить нашу базу данных, добавив его."

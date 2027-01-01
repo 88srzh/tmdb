@@ -95,6 +95,13 @@ class TvDetailsCubitState {
     required this.lastEpisodeToAirType,
   });
 
+  TvsSeasonData? get currentSeason {
+    if (seasons.isEmpty) return null;
+    final regularSeasons = seasons.where((season) => season.seasonNumber > 0).toList();
+    if (regularSeasons.isEmpty) return seasons.last;
+    return regularSeasons.reduce((a, b) => a.seasonNumber >= b.seasonNumber ? a : b);
+  }
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
