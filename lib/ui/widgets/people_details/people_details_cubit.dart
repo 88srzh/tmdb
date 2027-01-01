@@ -17,7 +17,7 @@ import 'package:comics_db_app/ui/widgets/people_details/components/people_detail
 part 'people_details_state.dart';
 
 class PeopleDetailsCubit extends Cubit<PeopleDetailsCubitState> {
-  late DateFormat _dateFormat;
+  DateFormat _dateFormat = DateFormat.yMMMd();
   final data = PeopleDetailsData();
   final int peopleId;
   final _peopleDetailsService = PeopleService();
@@ -158,13 +158,10 @@ class PeopleDetailsCubit extends Cubit<PeopleDetailsCubitState> {
     emit(newState);
   }
 
-  String makeBirthday(PeopleDetails details) {
-    var texts = <String>[];
+  String? makeBirthday(PeopleDetails details) {
     final birthday = details.birthday;
-    if (birthday != null) {
-      texts.add(_dateFormat.format(birthday));
-    }
-    return texts.join();
+    if (birthday == null) return null;
+    return _dateFormat.format(birthday);
   }
 
   void onSeeAllKnownForTap(BuildContext context, int index) {
