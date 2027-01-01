@@ -64,7 +64,7 @@ class _MovieActorListWidget extends StatelessWidget {
     var similarData = context.watch<MovieDetailsCubit>().data.similarData;
     if (similarData.isEmpty) return const SizedBox.shrink();
     return ListView.builder(
-      itemCount: 9,
+      itemCount: similarData.length,
       itemExtent: 120,
       scrollDirection: Axis.horizontal,
       itemBuilder: (BuildContext context, int index) {
@@ -86,7 +86,7 @@ class _MovieActorListItemWidget extends StatelessWidget {
     final movieId = movie.id;
     final posterPath = movie.posterPath;
     return InkWell(
-      onTap: () => Navigator.of(context).pushNamed(MainNavigationRouteNames.peopleDetails, arguments: movieId),
+      onTap: () => Navigator.of(context).pushNamed(MainNavigationRouteNames.movieDetails, arguments: movieId),
       child: Padding(
         padding: const EdgeInsets.only(right: 10.0),
         child: DecoratedBox(
