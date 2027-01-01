@@ -49,7 +49,7 @@ class MovieAndTvApiClient {
       '/person/$personId',
       parser,
       <String, dynamic>{
-        'append_to_response': 'credits,video',
+        'append_to_response': 'combined_credits',
         'api_key': Configuration.apiKey,
         'language': locale,
       },

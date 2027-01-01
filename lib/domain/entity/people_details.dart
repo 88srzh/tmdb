@@ -7,6 +7,9 @@ import 'package:comics_db_app/domain/entity/people_details_credits.dart';
 
 part 'people_details.g.dart';
 
+Object? _readCredits(Map<dynamic, dynamic> json, String key) =>
+    json[key] ?? json['credits'];
+
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class PeopleDetails {
   @JsonKey(fromJson: parseDateFromString)
@@ -27,6 +30,7 @@ class PeopleDetails {
   final bool adult;
   final String? imdbId;
   final String? homepage;
+  @JsonKey(name: 'combined_credits', readValue: _readCredits)
   final PeopleDetailsCredits credits;
 
   // final PeopleKnownFor knownFor;
