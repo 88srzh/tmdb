@@ -12,8 +12,7 @@ class UpcomingMovieResponse {
   final int page;
   @JsonKey(name: 'results')
   List<Movie> movies;
-  @JsonKey(name: 'dates')
-  List<MovieDates> dates;
+  final MovieDates dates;
   final int totalResults;
   final int totalPages;
 
