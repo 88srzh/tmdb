@@ -7,6 +7,7 @@ import 'package:comics_db_app/ui/components/custom_appbar_widget.dart';
 import 'package:comics_db_app/ui/components/custom_cast_list_text_widget.dart';
 import 'package:comics_db_app/ui/components/custom_movie_list_box_decoration_widgets.dart';
 import 'package:comics_db_app/ui/components/loading_indicator_widget.dart';
+import 'package:comics_db_app/ui/navigation/main_navigation.dart';
 import 'package:comics_db_app/ui/widgets/watchlist/tv/watchlist_tv_list_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,6 +34,14 @@ class _WatchlistTVWidgetState extends State<WatchlistTVWidget> {
       appBar: CustomAppBar(
         onTapRu: () => context.read<LocaleCubit>().setLocale(const Locale('ru')),
         onTapEn: () => context.read<LocaleCubit>().setLocale(const Locale('en')),
+      ),
+      floatingActionButton: FloatingActionButton(
+        elevation: 0.0,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(35.0))),
+        child: const Icon(IconData(0xf00e9, fontFamily: 'MaterialIcons')),
+        onPressed: () => setState(() {
+          cubit.showedWatchlistTvs();
+        }),
       ),
       body: Stack(
         children: [
@@ -62,7 +71,7 @@ class WatchlistPageWidget extends StatelessWidget {
         final tv = cubit.state.tvs[index];
         final posterPath = tv.posterPath;
         return InkWell(
-          onTap: () {},
+          onTap: () => onTvTap(context, index),
           child: Stack(
             children: [
               Padding(
@@ -103,5 +112,12 @@ class WatchlistPageWidget extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> onTvTap(BuildContext context, int index) async {
+    final tvId = cubit.state.tvs[index].id;
+    await Navigator.of(context).pushNamed(MainNavigationRouteNames.tvDetails, arguments: tvId);
+    if (!context.mounted) return;
+    cubit.showedWatchlistTvs();
   }
 }
