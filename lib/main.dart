@@ -29,11 +29,10 @@ void main() async {
     if (details.library == 'image resource service' && details.exception.toString().contains('404')) {
       if (kDebugMode) {
         print('Suppressed cachedNetworkImage exception');
-        return;
       }
+      return;
     }
     FlutterError.presentError(details);
-    if (kReleaseMode) exit(1);
   };
   HttpOverrides.global = MyHttpOverrides();
   const app = MyApp();
