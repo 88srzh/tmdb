@@ -91,7 +91,10 @@ void main() {
       expect(details.dateOfDeath, '2022-08-15');
       expect(details.credits.cast, hasLength(2));
       expect(details.credits.cast[0].title, 'Movie Title');
+      expect(details.credits.cast[0].mediaType, 'movie');
       expect(details.credits.cast[1].title, 'TV Show Title');
+      expect(details.credits.cast[1].mediaType, 'tv');
+      expect(details.credits.cast[1].toJson()['media_type'], 'tv');
       expect(details.credits.cast[1].originalTitle, 'TV Original Name');
       expect(details.credits.cast[1].releaseDate, '2019-02-03');
       expect(details.credits.cast[1].video, isFalse);

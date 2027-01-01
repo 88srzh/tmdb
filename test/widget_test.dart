@@ -1,7 +1,10 @@
 import 'package:comics_db_app/domain/blocs/theme/theme_bloc.dart';
+import 'package:comics_db_app/domain/entity/people_details.dart';
 import 'package:comics_db_app/generated/l10n.dart';
 import 'package:comics_db_app/ui/components/social_link_button_widget.dart';
 import 'package:comics_db_app/ui/navigation/main_navigation.dart';
+import 'package:comics_db_app/ui/widgets/people_details/components/people_details_cast_widget.dart';
+import 'package:comics_db_app/ui/widgets/people_details/people_details_cubit.dart';
 import 'package:comics_db_app/ui/widgets/movie_details/components/movie_details_socials_widget.dart';
 import 'package:comics_db_app/ui/widgets/movie_details/movie_details_cubit.dart';
 import 'package:comics_db_app/ui/widgets/tv_details/components/tv_details_network_data.dart';
@@ -165,5 +168,94 @@ void main() {
     final screen = child! as TvDetailsSeasonDetailsListWidget;
     expect(screen.tvId, 77);
     expect(screen.seasonNumber, 4);
+  });
+
+  testWidgets('PeopleDetailsCastWidget opens TV credits in tvDetails and movie credits in movieDetails', (tester) async {
+    final cubit = PeopleDetailsCubit(1);
+    addTearDown(cubit.close);
+
+    Map<String, dynamic> credit(int id, String title, String mediaType) => <String, dynamic>{
+          'character': 'Role $id',
+          'credit_id': 'c$id',
+          'release_date': '',
+          'vote_count': 1,
+          'video': false,
+          'adult': false,
+          'vote_average': 7.0,
+          'title': title,
+          'genre_ids': <dynamic>[],
+          'original_language': 'en',
+          'original_title': title,
+          'popularity': 1.0,
+          'id': id,
+          'backdrop_path': null,
+          'overview': '',
+          'poster_path': null,
+          'media_type': mediaType,
+        };
+
+    await cubit.updateData(PeopleDetails.fromJson(<String, dynamic>{
+      'birthday': null,
+      'known_for_department': 'Acting',
+      'deathday': null,
+      'id': 1,
+      'name': 'Jane Doe',
+      'also_known_as': <dynamic>[],
+      'gender': 1,
+      'biography': '',
+      'popularity': 1.0,
+      'place_of_birth': null,
+      'profile_path': null,
+      'adult': false,
+      'imdb_id': null,
+      'homepage': null,
+      'credits': <String, dynamic>{
+        'cast': <dynamic>[
+          credit(11, 'M', 'movie'),
+          credit(22, 'TV', 'tv'),
+        ],
+        'crew': <dynamic>[],
+      },
+    }));
+
+    final pushedRoutes = <RouteSettings>[];
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+          BlocProvider<PeopleDetailsCubit>.value(value: cubit),
+        ],
+        child: MaterialApp(
+          navigatorKey: navigatorKey,
+          onGenerateRoute: (settings) {
+            pushedRoutes.add(settings);
+            return MaterialPageRoute(builder: (_) => const Scaffold());
+          },
+          home: const Scaffold(
+            body: MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(0.5)),
+              child: PeopleDetailsCastWidget(knownFor: 'Known For'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(cubit.data.charactersData.map((e) => e.mediaType), ['movie', 'tv']);
+    final items = find.byType(InkWell);
+    await tester.tap(items.at(1));
+    await tester.pumpAndSettle();
+    navigatorKey.currentState!.pop();
+    await tester.pumpAndSettle();
+    await tester.tap(items.at(0));
+    await tester.pumpAndSettle();
+
+    expect(pushedRoutes, hasLength(2));
+    expect(pushedRoutes[0].name, MainNavigationRouteNames.tvDetails);
+    expect(pushedRoutes[0].arguments, 22);
+    expect(pushedRoutes[1].name, MainNavigationRouteNames.movieDetails);
+    expect(pushedRoutes[1].arguments, 11);
   });
 }

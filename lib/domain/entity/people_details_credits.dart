@@ -47,6 +47,8 @@ class Actor {
   final String? backdropPath;
   final String overview;
   final String? posterPath;
+  @JsonKey(defaultValue: 'movie')
+  final String mediaType;
 
   Actor({
     required this.character,
@@ -65,6 +67,7 @@ class Actor {
     required this.backdropPath,
     required this.overview,
     required this.posterPath,
+    this.mediaType = 'movie',
   });
 
   factory Actor.fromJson(Map<String, dynamic> json) => _$ActorFromJson(json);

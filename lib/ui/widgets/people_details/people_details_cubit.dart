@@ -109,7 +109,14 @@ class PeopleDetailsCubit extends Cubit<PeopleDetailsCubitState> {
     data.imdbId = details.imdbId ?? '';
     data.homepage = details.homepage;
     data.charactersData = details.credits.cast
-        .map((e) => PeopleDetailsCharacterData(id: e.id, character: e.character, title: e.title, posterPath: e.posterPath, backdropPath: e.backdropPath))
+        .map((e) => PeopleDetailsCharacterData(
+              id: e.id,
+              character: e.character,
+              title: e.title,
+              posterPath: e.posterPath,
+              backdropPath: e.backdropPath,
+              mediaType: e.mediaType,
+            ))
         .toList();
     // data.knownFor = details.knownFor.result.map((e) => KnownForData(posterPath: e.posterPath, title: e.title)).toList();
 

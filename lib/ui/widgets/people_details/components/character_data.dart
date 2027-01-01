@@ -4,6 +4,7 @@ class PeopleDetailsCharacterData {
   final String title;
   final String? posterPath;
   final String? backdropPath;
+  final String mediaType;
 
   PeopleDetailsCharacterData({
     required this.id,
@@ -11,5 +12,6 @@ class PeopleDetailsCharacterData {
     required this.title,
     required this.posterPath,
     required this.backdropPath,
+    this.mediaType = 'movie',
   });
 }

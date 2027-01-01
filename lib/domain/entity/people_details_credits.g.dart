@@ -42,6 +42,7 @@ Actor _$ActorFromJson(Map<String, dynamic> json) => Actor(
       backdropPath: json['backdrop_path'] as String?,
       overview: json['overview'] as String,
       posterPath: json['poster_path'] as String?,
+      mediaType: json['media_type'] as String? ?? 'movie',
     );
 
 Map<String, dynamic> _$ActorToJson(Actor instance) => <String, dynamic>{
@@ -61,6 +62,7 @@ Map<String, dynamic> _$ActorToJson(Actor instance) => <String, dynamic>{
       'backdrop_path': instance.backdropPath,
       'overview': instance.overview,
       'poster_path': instance.posterPath,
+      'media_type': instance.mediaType,
     };
 
 Employee _$EmployeeFromJson(Map<String, dynamic> json) => Employee(
