@@ -179,6 +179,41 @@ void main() {
     });
   });
 
+  group('MovieAndTvApiClient on the air TV', () {
+    test('requests /tv/on_the_air without air_date or first_air_date filters', () async {
+      final fakeNetwork = _FakeNetworkClient(<String, dynamic>{
+        'page': 2,
+        'total_results': 1,
+        'total_pages': 1,
+        'results': <dynamic>[
+          <String, dynamic>{
+            'id': 43,
+            'name': 'On The Air Show',
+            'original_name': 'On The Air Show',
+            'original_language': 'en',
+            'overview': '',
+            'popularity': 1.0,
+            'vote_count': 1,
+            'vote_average': 7.0,
+            'genre_ids': <dynamic>[],
+            'origin_country': <dynamic>['US'],
+          },
+        ],
+      });
+      final api = MovieAndTvApiClient(networkClient: fakeNetwork);
+
+      final response = await api.onTheAirTV(2, 'en-US', 'key');
+
+      expect(fakeNetwork.lastPath, '/tv/on_the_air');
+      expect(fakeNetwork.lastParameters, containsPair('page', '2'));
+      expect(fakeNetwork.lastParameters, containsPair('language', 'en-US'));
+      expect(fakeNetwork.lastParameters!.keys, isNot(contains('air_date.gte')));
+      expect(fakeNetwork.lastParameters!.keys, isNot(contains('air_date.lte')));
+      expect(fakeNetwork.lastParameters!.keys, isNot(contains('first_air_date_year')));
+      expect(response.tvs.single.id, 43);
+    });
+  });
+
   group('MovieAndTvApiClient tvEpisodeDetails', () {
     test('parses episode payload instead of TVDetails', () async {
       final fakeNetwork = _FakeNetworkClient(<String, dynamic>{
