@@ -14,11 +14,18 @@ part 'auth_state.dart';
 part 'auth_event.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  final _sessionDataProvider = SessionDataProvider();
-  final _authApiClient = AuthApiClient();
-  final _accountApiClient = AccountApiClient();
+  final SessionDataProvider _sessionDataProvider;
+  final AuthApiClient _authApiClient;
+  final AccountApiClient _accountApiClient;
 
-  AuthBloc(super.initialState) {
+  AuthBloc(
+    super.initialState, {
+    SessionDataProvider? sessionDataProvider,
+    AuthApiClient? authApiClient,
+    AccountApiClient? accountApiClient,
+  })  : _sessionDataProvider = sessionDataProvider ?? SessionDataProvider(),
+        _authApiClient = authApiClient ?? AuthApiClient(),
+        _accountApiClient = accountApiClient ?? AccountApiClient() {
     on<AuthEvent>(((event, emit) async {
       if (event is AuthCheckStatusEvent) {
         await onAuthCheckStatusEvent(event, emit);
@@ -37,8 +44,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       AuthCheckStatusEvent event, Emitter<AuthState> emit) async {
     emit(AuthInProgressState());
     final sessionId = await _sessionDataProvider.getSessionId();
+    final guestSessionId = await _sessionDataProvider.getGuestSessionId();
+    final isAuthorized = sessionId != null || guestSessionId != null;
     final newState =
-        sessionId != null ? AuthAuthorizedState() : AuthUnauthorizedState();
+        isAuthorized ? AuthAuthorizedState() : AuthUnauthorizedState();
     emit(newState);
   }
 
@@ -51,6 +60,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       final accountId = await _accountApiClient.getAccountInfo(sessionId);
       await _sessionDataProvider.setSessionId(sessionId);
       await _sessionDataProvider.setAccountId(accountId);
+      await _sessionDataProvider.deleteGuestSessionId();
       emit(AuthAuthorizedState());
     } catch (e) {
       emit(AuthFailureState(e));
@@ -60,12 +70,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> onGuestAuthLoginEvent(
       GuestAuthLoginEvent event, Emitter<AuthState> emit) async {
     try {
-      emit(AuthInProgressState());
+      emit(AuthGuestState());
       final guestSessionId = await _authApiClient.guestAuth();
-      final guestAccountId =
-          await _accountApiClient.getAccountInfo(guestSessionId);
-      await _sessionDataProvider.setSessionId(guestSessionId);
-      await _sessionDataProvider.setAccountId(guestAccountId);
+      await _sessionDataProvider.setGuestSessionId(guestSessionId);
       emit(AuthAuthorizedState());
     } catch (e) {
       emit(AuthFailureState(e));
@@ -77,6 +84,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       await _sessionDataProvider.deleteSessionId();
       await _sessionDataProvider.deleteAccountId();
+      await _sessionDataProvider.deleteGuestSessionId();
       emit(AuthUnauthorizedState());
     } catch (e) {
       emit(AuthFailureState(e));

@@ -46,7 +46,18 @@ class AccountDetailsCubit extends Cubit<AccountDetailsCubitState> {
   Future<void> _loadAccountDetails() async {
     final generation = ++_loadGeneration;
     final sessionId = await _sessionDataProvider.getSessionId();
-    final details = await movieAndTvApiClient.accountDetails(sessionId ?? 'Guest session');
+    if (sessionId == null) {
+      if (generation != _loadGeneration || isClosed) return;
+      accountDetailsData
+        ..id = 0
+        ..name = ''
+        ..userName = ''
+        ..includeAdult = true
+        ..avatarPath = '';
+      emit(state.copyWith(id: 0, name: '', username: '', includeAdult: true, avatarPath: ''));
+      return;
+    }
+    final details = await movieAndTvApiClient.accountDetails(sessionId);
     if (generation != _loadGeneration || isClosed) return;
     updateData(details);
   }
@@ -60,7 +71,7 @@ class AccountDetailsCubit extends Cubit<AccountDetailsCubitState> {
   void updateData(AccountDetails? details) {
     accountDetailsData.id = details?.id ?? 0;
     accountDetailsData.name = details?.name ?? '';
-    accountDetailsData.userName = details?.username ?? 'Guest';
+    accountDetailsData.userName = details?.username ?? '';
     accountDetailsData.includeAdult = details?.includeAdult ?? true;
     accountDetailsData.avatarPath = details?.avatar.tmdb.avatarPath ?? '';
 
@@ -79,6 +90,7 @@ class AccountDetailsCubit extends Cubit<AccountDetailsCubitState> {
     _loadGeneration++;
     await _sessionDataProvider.deleteSessionId();
     await _sessionDataProvider.deleteAccountId();
+    await _sessionDataProvider.deleteGuestSessionId();
     accountDetailsData
       ..id = 0
       ..name = ''
