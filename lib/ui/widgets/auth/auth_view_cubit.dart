@@ -14,8 +14,8 @@ class AuthViewCubit extends Cubit<AuthViewCubitState> {
   late final StreamSubscription<AuthState> authBlocSubscription;
 
   AuthViewCubit(super.initialState, this.authBloc) {
-    _onState(authBloc.state);
     authBlocSubscription = authBloc.stream.listen(_onState);
+    _onState(authBloc.state);
   }
 
   bool _isValid(String login, String password) => login.isNotEmpty && password.isNotEmpty;
