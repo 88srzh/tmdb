@@ -108,6 +108,7 @@ class MyApp extends StatelessWidget {
           create: (_) => MovieKeywordsListCubit(
             movieKeywordsListBloc: MovieKeywordsListBloc(
               const MovieListState.initial(),
+              keywordId: 0,
             ),
             keywordId: 0,
           ),
