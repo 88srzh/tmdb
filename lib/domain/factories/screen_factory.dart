@@ -108,7 +108,7 @@ class ScreenFactory {
   Widget makeMovieKeywordList(int keywordId) {
     return BlocProvider(
       create: (_) => MovieKeywordsListCubit(
-        movieKeywordsListBloc: MovieKeywordsListBloc(const MovieListState.initial()),
+        movieKeywordsListBloc: MovieKeywordsListBloc(const MovieListState.initial(), keywordId: keywordId),
         keywordId: keywordId,
       ),
       child: const MovieKeywordListWidget(),

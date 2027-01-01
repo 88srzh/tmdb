@@ -11,9 +11,11 @@ import 'package:comics_db_app/domain/entity/movie.dart';
 import 'package:comics_db_app/domain/entity/movie_response.dart';
 
 class MovieKeywordsListBloc extends Bloc<MovieListEvent, MovieListState> {
-  final _movieApiClient = MovieAndTvApiClient();
+  final int keywordId;
+  final MovieAndTvApiClient _movieApiClient;
 
-  MovieKeywordsListBloc(super.initialState) {
+  MovieKeywordsListBloc(super.initialState, {required this.keywordId, MovieAndTvApiClient? apiClient})
+      : _movieApiClient = apiClient ?? MovieAndTvApiClient() {
     on<MovieListEvent>(((event, emit) async {
       if (event is MovieListEventLoadNextPage) {
         await onMovieListEventLoadNextPage(event, emit);
@@ -24,10 +26,8 @@ class MovieKeywordsListBloc extends Bloc<MovieListEvent, MovieListState> {
   }
 
   Future<void> onMovieListEventLoadNextPage(MovieListEventLoadNextPage event, Emitter<MovieListState> emit) async {
-    // TODO надо получить keywordId
-    // final int keywordId;
     final container = await loadNextPage(state.movieContainer, (nextPage) async {
-      final result = await _movieApiClient.discoverKeywordMovies(nextPage, event.locale, Configuration.apiKey, false, 1523);
+      final result = await _movieApiClient.discoverKeywordMovies(nextPage, event.locale, Configuration.apiKey, false, keywordId);
       return result;
     });
     if (container != null) {
