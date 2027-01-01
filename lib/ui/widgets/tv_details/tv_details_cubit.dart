@@ -374,23 +374,21 @@ class TvDetailsCubit extends Cubit<TvDetailsCubitState> {
     return texts.join(' ');
   }
 
+  Season? makeCurrentSeason(List<Season> seasons) {
+    if (seasons.isEmpty) return null;
+    final regularSeasons = seasons.where((season) => season.seasonNumber > 0).toList();
+    if (regularSeasons.isEmpty) return seasons.last;
+    return regularSeasons.reduce((a, b) => a.seasonNumber >= b.seasonNumber ? a : b);
+  }
+
   String? makeAirDateOfSeason(TVDetails details) {
-    if (details.seasons.isEmpty) return null;
-    var texts = <String>[];
-    final lastAirDate = details.seasons.first.airDate;
-    if (lastAirDate != null) {
-      texts.add(DateFormat.y().format(lastAirDate));
-    }
-    return texts.join(' ');
+    final airDate = makeCurrentSeason(details.seasons)?.airDate;
+    return airDate != null ? DateFormat.y().format(airDate) : null;
   }
 
   String? makeFullFirstAirDateOfSeason(TVDetails details) {
-    var texts = <String>[];
-    final lastAirDate = details.lastAirDate;
-    if (lastAirDate != null) {
-      texts.add(DateFormat.yMMMMd().format(lastAirDate));
-    }
-    return texts.join(' ');
+    final airDate = makeCurrentSeason(details.seasons)?.airDate;
+    return airDate != null ? DateFormat.yMMMMd().format(airDate) : '';
   }
 
   void tapToSeeFullListOfSeasons(BuildContext context, int index) {

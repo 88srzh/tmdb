@@ -480,6 +480,26 @@ class S {
     );
   }
 
+  /// `Season {seasonNumber} of "{name}", released {airDate}.`
+  String seasonOfShowAired(int seasonNumber, String name, String airDate) {
+    return Intl.message(
+      'Season $seasonNumber of "$name", released $airDate.',
+      name: 'seasonOfShowAired',
+      desc: '',
+      args: [seasonNumber, name, airDate],
+    );
+  }
+
+  /// `See all seasons`
+  String get seeAllSeasons {
+    return Intl.message(
+      'See all seasons',
+      name: 'seeAllSeasons',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `{howMany, plural, one{You have 1 message} other{You have {howMany} messages}}`
   String pageHomeSamplePlural(int howMany) {
     return Intl.plural(

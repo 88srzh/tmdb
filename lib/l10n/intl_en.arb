@@ -50,6 +50,21 @@
   "type": "Type",
   "currentSeason": "Current Season",
   "season": "Season",
+  "seasonOfShowAired": "Season {seasonNumber} of \"{name}\", released {airDate}.",
+  "@seasonOfShowAired": {
+    "placeholders": {
+      "seasonNumber": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "airDate": {
+        "type": "String"
+      }
+    }
+  },
+  "seeAllSeasons": "See all seasons",
   "pageHomeSamplePlural": "{howMany, plural, one{You have 1 message} other{You have {howMany} messages}}",
   "@pageHomeSamplePlural": {
     "placeholders": {

@@ -20,6 +20,9 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'ru';
 
+  static String m0(seasonNumber, name, airDate) =>
+      "Сезон ${seasonNumber} сериала \"${name}\", вышел ${airDate}.";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
         "account": MessageLookupByLibrary.simpleMessage("Аккаунт"),
@@ -54,9 +57,11 @@ class MessageLookup extends MessageLookupByLibrary {
         "reviewBy": MessageLookupByLibrary.simpleMessage("Обзор от"),
         "reviews": MessageLookupByLibrary.simpleMessage("Рецензии"),
         "season": MessageLookupByLibrary.simpleMessage("Сезон"),
+        "seasonOfShowAired": m0,
         "seasonOverview": MessageLookupByLibrary.simpleMessage(
             "У нас нет обзора, переведенного на английский язык. Помогите нам расширить нашу базу данных, добавив его."),
         "seeAll": MessageLookupByLibrary.simpleMessage("Все"),
+        "seeAllSeasons": MessageLookupByLibrary.simpleMessage("Смотреть все сезоны"),
         "seriesCast":
             MessageLookupByLibrary.simpleMessage("Актерский состав сериала"),
         "settings": MessageLookupByLibrary.simpleMessage("Настройки"),
