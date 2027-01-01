@@ -1,5 +1,6 @@
 import 'package:comics_db_app/domain/entity/people_details.dart';
 import 'package:comics_db_app/domain/entity/trending_all_response.dart';
+import 'package:comics_db_app/domain/entity/upcoming_movie_response.dart';
 import 'package:comics_db_app/domain/entity/tv_details.dart';
 import 'package:comics_db_app/domain/entity/tv_season_response.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -215,5 +216,25 @@ void main() {
     expect(response.seasonDetails.single.overview, '');
     expect(response.seasonDetails.single.productionCode, '');
     expect(response.seasonDetails.single.airDate, isNull);
+  });
+
+  test('UpcomingMovieResponse.fromJson parses dates object and round-trips toJson', () {
+    final response = UpcomingMovieResponse.fromJson(<String, dynamic>{
+      'page': 1,
+      'results': <dynamic>[],
+      'dates': <String, dynamic>{
+        'minimum': '2027-01-01',
+        'maximum': '2027-01-31',
+      },
+      'total_results': 0,
+      'total_pages': 1,
+    });
+
+    expect(response.dates.minimum, '2027-01-01');
+    expect(response.dates.maximum, '2027-01-31');
+    expect(response.toJson()['dates'], <String, dynamic>{
+      'maximum': '2027-01-31',
+      'minimum': '2027-01-01',
+    });
   });
 }
