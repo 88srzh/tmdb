@@ -14,6 +14,7 @@ import 'package:comics_db_app/ui/components/custom_appbar_widget.dart';
 import 'package:comics_db_app/ui/components/custom_cast_list_text_widget.dart';
 import 'package:comics_db_app/ui/components/custom_movie_list_box_decoration_widgets.dart';
 import 'package:comics_db_app/ui/components/loading_indicator_widget.dart';
+import 'package:comics_db_app/ui/navigation/main_navigation.dart';
 import 'package:comics_db_app/ui/widgets/watchlist/movie/watchlist_movie_list_cubit.dart';
 
 class WatchlistMovieWidget extends StatefulWidget {
@@ -79,7 +80,7 @@ class WatchlistPageWidget extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
             child: InkWell(
-              onTap: () {},
+              onTap: () => onMovieTap(context, index),
               child: Stack(
                 children: [
                   Container(
@@ -119,5 +120,13 @@ class WatchlistPageWidget extends StatelessWidget {
             ),
           );
         });
+  }
+
+  Future<void> onMovieTap(BuildContext context, int index) async {
+    final movieId = cubit.state.movies[index].id;
+    final localeTag = Localizations.localeOf(context).languageCode;
+    await Navigator.of(context).pushNamed(MainNavigationRouteNames.movieDetails, arguments: movieId);
+    if (!context.mounted) return;
+    cubit.updatedWatchlistMovies(localeTag);
   }
 }
