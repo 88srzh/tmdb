@@ -12,10 +12,12 @@ import 'package:comics_db_app/domain/entity/movie.dart';
 import 'package:comics_db_app/domain/entity/movie_response.dart';
 
 class WatchlistMovieBloc extends Bloc<MovieListEvent, MovieListState> {
-  final _watchListApiClient = MovieAndTvApiClient();
-  final _sessionDataProvider = SessionDataProvider();
+  final MovieAndTvApiClient _watchListApiClient;
+  final SessionDataProvider _sessionDataProvider;
 
-  WatchlistMovieBloc(super.initialState) {
+  WatchlistMovieBloc(super.initialState, {MovieAndTvApiClient? apiClient, SessionDataProvider? sessionDataProvider})
+      : _watchListApiClient = apiClient ?? MovieAndTvApiClient(),
+        _sessionDataProvider = sessionDataProvider ?? SessionDataProvider() {
     on<MovieListEvent>(((event, emit) async {
       if (event is MovieListEventLoadNextPage) {
         await onWatchlistEventLoadMovies(event, emit);

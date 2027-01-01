@@ -35,12 +35,15 @@ class WatchlistTVCubit extends Cubit<TvListCubitState> {
   }
 
   void setupWatchlistLocale(String localeTag) {
-    if (state.localeTag == localeTag) return;
-    final newState = state.copyWith(localeTag: localeTag);
-    emit(newState);
     _dateFormat = DateFormat.yMMMd(localeTag);
+    emit(state.copyWith(tvs: const [], localeTag: localeTag, totalResults: 0));
     watchlistBloc.add(const TvListEventLoadReset());
     watchlistBloc.add(TvListEventLoadNextPage(locale: localeTag));
+  }
+
+  void reset() {
+    emit(const TvListCubitState(tvs: [], localeTag: '', totalResults: 0));
+    watchlistBloc.add(const TvListEventLoadReset());
   }
 
   @override

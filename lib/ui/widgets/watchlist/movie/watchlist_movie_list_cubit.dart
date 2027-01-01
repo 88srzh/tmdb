@@ -40,12 +40,15 @@ class WatchlistMovieCubit extends Cubit<MovieListCubitState> {
   // }
 
   void setupWatchlistLocale(String localeTag) {
-    if (state.localeTag == localeTag) return;
-    final newState = state.copyWith(localeTag: localeTag);
-    emit(newState);
     _dateFormat = DateFormat.yMMMd(localeTag);
+    emit(state.copyWith(movies: const [], localeTag: localeTag, totalResults: 0));
     watchlistBloc.add(const MovieListEventLoadReset());
     watchlistBloc.add(MovieListEventLoadNextPage(locale: localeTag));
+  }
+
+  void reset() {
+    emit(MovieListCubitState(movies: const [], localeTag: '', totalResults: 0));
+    watchlistBloc.add(const MovieListEventLoadReset());
   }
 
   @override

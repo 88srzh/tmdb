@@ -12,10 +12,12 @@ import 'package:comics_db_app/domain/entity/tv.dart';
 import 'package:comics_db_app/domain/entity/tv_response.dart';
 
 class WatchlistTVBloc extends Bloc<TvListEvent, TvListState> {
-  final _watchListApiClient = MovieAndTvApiClient();
-  final _sessionDataProvider = SessionDataProvider();
+  final MovieAndTvApiClient _watchListApiClient;
+  final SessionDataProvider _sessionDataProvider;
 
-  WatchlistTVBloc(super.initialState) {
+  WatchlistTVBloc(super.initialState, {MovieAndTvApiClient? apiClient, SessionDataProvider? sessionDataProvider})
+      : _watchListApiClient = apiClient ?? MovieAndTvApiClient(),
+        _sessionDataProvider = sessionDataProvider ?? SessionDataProvider() {
     on<TvListEvent>(((event, emit) async {
       if (event is TvListEventLoadNextPage) {
         await onWatchlistEventLoadTV(event, emit);

@@ -12,10 +12,12 @@ import 'package:comics_db_app/domain/entity/tv.dart';
 import 'package:comics_db_app/domain/entity/tv_response.dart';
 
 class FavoriteTvListBloc extends Bloc<TvListEvent, TvListState> {
-  final _movieApiClient = MovieAndTvApiClient();
-  final _sessionDataProvider = SessionDataProvider();
+  final MovieAndTvApiClient _movieApiClient;
+  final SessionDataProvider _sessionDataProvider;
 
-  FavoriteTvListBloc(super.initialState) {
+  FavoriteTvListBloc(super.initialState, {MovieAndTvApiClient? apiClient, SessionDataProvider? sessionDataProvider})
+      : _movieApiClient = apiClient ?? MovieAndTvApiClient(),
+        _sessionDataProvider = sessionDataProvider ?? SessionDataProvider() {
     on<TvListEvent>(((event, emit) async {
       if (event is TvListEventLoadNextPage) {
         await onFavoriteTvsListEventLoadNextPage(event, emit);
